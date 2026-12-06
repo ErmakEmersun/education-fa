@@ -181,7 +181,7 @@ def get_custom_fields():
 
 
 def create_education_yarh_roles():
-    """Create the four management workspace roles without changing existing roles."""
+    """Create management roles and keep executive access complete across Education doctypes."""
     role_names = [
         "Education Executive Manager",
         "Education Training Manager",
@@ -195,3 +195,25 @@ def create_education_yarh_roles():
                 "role_name": role_name,
                 "desk_access": 1,
             }).insert(ignore_permissions=True)
+
+    create_education_yarh_executive_permissions()
+
+
+def create_education_yarh_executive_permissions():
+    """Grant executive management full access to every non-child Education DocType."""
+    role_name = "Education Executive Manager"
+    permission_types = [
+        "read", "write", "create", "delete", "submit", "cancel",
+        "amend", "print", "email", "export", "import", "report", "share",
+    ]
+    doctypes = frappe.get_all(
+        "DocType",
+        filters={"module": "Education", "istable": 0},
+        pluck="name",
+    )
+    for doctype in doctypes:
+        add_permission(doctype, role_name, 0)
+        for permission_type in permission_types:
+            update_permission_property(
+                doctype, role_name, 0, permission_type, 1
+            )
