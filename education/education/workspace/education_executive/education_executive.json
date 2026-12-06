@@ -17,7 +17,7 @@
    "role": "Education Executive Manager"
   }
  ],
- "content": "[{\"id\":\"education_executive_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>مدیریت اجرایی</b></span>\",\"col\":12}}]",
+ "content": "[{\"id\":\"education_executive_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>مدیریت اجرایی</b></span>\",\"col\":12}},{\"id\":\"education_executive_card_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_students\",\"label\":\"فراگیران\",\"col\":3}},{\"id\":\"education_executive_card_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_courses\",\"label\":\"دوره‌ها\",\"col\":3}},{\"id\":\"education_executive_card_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_faculty\",\"label\":\"اساتید\",\"col\":3}},{\"id\":\"education_executive_card_4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_enrollments\",\"label\":\"ثبت‌نام‌ها\",\"col\":3}}]",
  "links": [
   {
    "hidden": 0,
@@ -214,7 +214,24 @@
  ],
  "charts": [],
  "shortcuts": [],
- "number_cards": [],
+ "number_cards": [
+  {
+   "number_card_name": "yarh_total_students",
+   "label": "فراگیران"
+  },
+  {
+   "number_card_name": "yarh_total_courses",
+   "label": "دوره‌ها"
+  },
+  {
+   "number_card_name": "yarh_total_faculty",
+   "label": "اساتید"
+  },
+  {
+   "number_card_name": "yarh_total_enrollments",
+   "label": "ثبت‌نام‌ها"
+  }
+ ],
  "quick_lists": [],
  "custom_blocks": []
 }
