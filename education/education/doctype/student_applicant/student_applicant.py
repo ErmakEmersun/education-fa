@@ -44,12 +44,12 @@ LEARNER_MANAGEMENT_ROLES = {
 
 
 class StudentApplicant(Document):
-    def _check_learner_management_access(self, permission_type="read"):
-        require_management_role(
-            LEARNER_MANAGEMENT_ROLES,
-            doc=self,
-            permission_type=permission_type,
-        )
+	def _check_learner_management_access(self, permission_type="read"):
+		require_management_role(
+			LEARNER_MANAGEMENT_ROLES,
+			doc=self,
+			permission_type=permission_type,
+		)
 
 	def autoname(self):
 		from frappe.model.naming import set_name_by_naming_series
