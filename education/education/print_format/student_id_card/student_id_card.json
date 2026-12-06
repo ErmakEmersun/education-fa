@@ -1,0 +1,13 @@
+{
+ "doctype": "Print Format",
+ "name": "Student ID Card",
+ "doc_type": "Student ID Card",
+ "module": "Education",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_builder": 0,
+ "print_format_type": "Jinja",
+ "raw_printing": 0,
+ "show_section_headings": 0,
+ "html": "<style>\n@page { size: 85.6mm 54mm; margin: 0; }\n.print-format { width: 85.6mm; min-height: 54mm; padding: 4mm; margin: 0; font-family: sans-serif; direction: rtl; }\n.id-card { width: 100%; min-height: 46mm; border: 1.2px solid #183153; border-radius: 3mm; padding: 3mm; box-sizing: border-box; }\n.id-header { text-align: center; border-bottom: 1px solid #d5b66b; padding-bottom: 2mm; margin-bottom: 2mm; color: #183153; font-weight: bold; }\n.id-body { display: flex; gap: 3mm; align-items: center; }\n.student-photo { width: 22mm; height: 27mm; object-fit: cover; border: 1px solid #d5b66b; border-radius: 2mm; }\n.id-details { flex: 1; font-size: 9pt; line-height: 1.7; }\n.id-number { direction: ltr; text-align: left; font-weight: bold; color: #183153; }\n.id-qr { width: 22mm; height: 22mm; object-fit: contain; }\n.id-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #d5b66b; padding-top: 1.5mm; margin-top: 2mm; font-size: 7pt; }\n</style>\n{% set student = frappe.get_doc(\"Student\", doc.student) %}\n<div class=\"id-card\">\n  <div class=\"id-header\">کارت شناسایی فراگیر | آموزش‌یار</div>\n  <div class=\"id-body\">\n    {% if student.image %}\n      <img class=\"student-photo\" src=\"{{ student.image }}\">\n    {% else %}\n      <div class=\"student-photo\" style=\"display:flex;align-items:center;justify-content:center;\">تصویر</div>\n    {% endif %}\n    <div class=\"id-details\">\n      <div><strong>{{ student.student_name }}</strong></div>\n      <div>کد فراگیر: {{ doc.student }}</div>\n      <div>تاریخ صدور: {{ doc.get_formatted(\"issue_date\") }}</div>\n      {% if doc.expiry_date %}<div>اعتبار تا: {{ doc.get_formatted(\"expiry_date\") }}</div>{% endif %}\n      <div class=\"id-number\">{{ doc.name }}</div>\n    </div>\n    {% if doc.qr_code %}<img class=\"id-qr\" src=\"{{ doc.qr_code }}\">{% endif %}\n  </div>\n  <div class=\"id-footer\">\n    <span>برای استعلام اعتبار، QR را اسکن کنید</span>\n    <span>وضعیت: {{ doc.status }}</span>\n  </div>\n</div>"
+}
