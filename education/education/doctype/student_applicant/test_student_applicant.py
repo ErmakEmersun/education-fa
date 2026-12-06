@@ -8,6 +8,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from education.api.permissions import require_management_role
+from education.education.doctype.student_applicant.student_applicant import StudentApplicant
 
 # test_records = frappe.get_test_records('Student Applicant')
 
@@ -35,3 +36,11 @@ class TestStudentApplicant(FrappeTestCase):
                 permission_type="write",
             )
         document.check_permission.assert_called_once_with("write")
+
+
+    def test_approved_application_cannot_be_rejected(self):
+        applicant = StudentApplicant()
+        applicant.application_status = "Approved"
+        with patch.object(applicant, "_check_learner_management_access"):
+            with self.assertRaises(frappe.ValidationError):
+                applicant.reject()
