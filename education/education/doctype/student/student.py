@@ -11,12 +11,18 @@ from frappe.utils import getdate, today
 from frappe.utils.nestedset import get_root_of
 
 from education.education.utils import check_content_completion, check_quiz_completion
+from education.api.iranian import validate_unique_iranian_national_id
 
 
 class Student(Document):
 	def validate(self):
 		self.set_title()
 		self.validate_dates()
+		self.national_id = validate_unique_iranian_national_id(
+			self.national_id,
+			student_name=self.name,
+			applicant_name=self.student_applicant,
+		)
 		self.validate_user()
 
 		if self.student_applicant:
