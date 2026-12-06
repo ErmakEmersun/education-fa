@@ -7,6 +7,8 @@ on:
     paths:
       - 'education/translations/fa.csv'
       - 'education/education/doctype/**/*.json'
+      - 'education/education/doctype/**/*.js'
+      - 'education/education/print_format/**/*.json'
       - 'education/api/**'
       - 'education/install.py'
       - 'education/hooks.py'
@@ -23,6 +25,9 @@ on:
       - 'education/install.py'
       - 'education/hooks.py'
       - 'education/education/test_*.py'
+      - 'education/education/doctype/**/*.py'
+      - 'education/education/doctype/**/*.js'
+      - 'education/education/print_format/**/*.json'
       - 'frontend/**'
       - 'scripts/**'
       - '.github/workflows/fa-localization.yml'
