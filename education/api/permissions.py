@@ -139,3 +139,20 @@ def get_workspace_context():
         frappe.throw("شما مجوز ورود به محیط مدیریت آموزش‌یار را ندارید.", frappe.PermissionError)
 
     return context
+
+
+def require_management_role(allowed_roles, doc=None, permission_type="read"):
+    """Enforce management-role and document permissions inside whitelisted methods."""
+    if frappe.session.user == "Administrator":
+        return
+
+    allowed_roles = set(allowed_roles or [])
+    user_roles = set(frappe.get_roles(frappe.session.user))
+    if not user_roles.intersection(allowed_roles):
+        frappe.throw(
+            "برای انجام این عملیات مجوز مدیریتی لازم را ندارید.",
+            frappe.PermissionError,
+        )
+
+    if doc is not None:
+        doc.check_permission(permission_type)
