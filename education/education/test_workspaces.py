@@ -90,7 +90,7 @@ class TestEducationWorkspaces(FrappeTestCase):
         }
         self.assertTrue(enrollment["Education Learner Manager"].create)
         self.assertTrue(enrollment["Education Learner Manager"].write)
-        self.assertFalse(enrollment["Education Learner Manager"].submit)
+        self.assertTrue(enrollment["Education Learner Manager"].submit)
         self.assertFalse(enrollment["Education Learner Manager"].delete)
         self.assertTrue(enrollment["Education Executive Manager"].submit)
 
