@@ -204,7 +204,7 @@ def create_education_yarh_executive_permissions():
     role_name = "Education Executive Manager"
     permission_types = [
         "read", "write", "create", "delete", "submit", "cancel",
-        "amend", "print", "email", "export", "import", "report", "share",
+        "amend", "print", "email", "export", "import", "report", "share", "select",
     ]
     doctypes = frappe.get_all(
         "DocType",
