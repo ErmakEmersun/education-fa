@@ -30,7 +30,10 @@ duplicates = sorted(key for key, count in counts.items() if count > 1)
 if duplicates:
     errors.append("duplicate translation keys: " + ", ".join(duplicates[:20]))
 
-required = {"Student", "Instructor", "Course", "Date of Birth", "Save", "Cancel"}
+required = {
+    "Student", "Instructor", "Course", "Date of Birth", "Save", "Cancel",
+    "Iranian National ID", "Student ID Card", "Issue ID Card",
+}
 missing = sorted(required.difference(counts))
 if missing:
     errors.append("missing required translation keys: " + ", ".join(missing))
@@ -43,6 +46,53 @@ for path in sorted(DOCTYPE_ROOT.rglob("*.json")):
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         errors.append(f"{path.relative_to(ROOT)}: invalid JSON ({exc})")
 
+
+
+# Validate the learner identity fields remain aligned between applications and students.
+LEARNER_IDENTITY_FIELDS = {
+    "father_name",
+    "national_id",
+    "emergency_contact_name",
+    "emergency_contact_phone",
+}
+for doctype_name in ("student", "student_applicant"):
+    identity_path = DOCTYPE_ROOT / doctype_name / f"{doctype_name}.json"
+    try:
+        identity_doc = json.loads(identity_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{identity_path.relative_to(ROOT)}: cannot validate identity fields ({exc})")
+        continue
+    fieldnames = {field.get("fieldname") for field in identity_doc.get("fields", [])}
+    missing_fields = sorted(LEARNER_IDENTITY_FIELDS - fieldnames)
+    missing_order = sorted(LEARNER_IDENTITY_FIELDS - set(identity_doc.get("field_order", [])))
+    if missing_fields or missing_order:
+        errors.append(
+            f"{doctype_name}: identity fields missing from fields/order: "
+            f"{sorted(set(missing_fields + missing_order))}"
+        )
+
+# Validate standard print-format assets independently from DocType JSON.
+PRINT_FORMAT_ROOT = ROOT / "education" / "education" / "print_format"
+print_format_count = 0
+for path in sorted(PRINT_FORMAT_ROOT.rglob("*.json")) if PRINT_FORMAT_ROOT.exists() else []:
+    try:
+        print_format = json.loads(path.read_text(encoding="utf-8"))
+        print_format_count += 1
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{path.relative_to(ROOT)}: invalid print format JSON ({exc})")
+        continue
+    if print_format.get("doctype") != "Print Format":
+        errors.append(f"{path.relative_to(ROOT)}: expected Print Format document")
+
+student_card_format = PRINT_FORMAT_ROOT / "student_id_card" / "student_id_card.json"
+try:
+    card_format = json.loads(student_card_format.read_text(encoding="utf-8"))
+    if card_format.get("doc_type") != "Student ID Card" or card_format.get("standard") != "Yes":
+        errors.append("Student ID Card print format must be a standard format for Student ID Card")
+    if not card_format.get("html"):
+        errors.append("Student ID Card print format HTML is empty")
+except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+    errors.append(f"{student_card_format.relative_to(ROOT)}: cannot validate print format ({exc})")
 
 # Validate the custom management permission model without a running Frappe site.
 MANAGEMENT_ROLES = {
@@ -312,6 +362,7 @@ for workspace_name, expected_cards in WORKSPACE_CARD_POLICY.items():
 
 print(f"Persian translation rows: {len(rows)}")
 print(f"Doctype JSON files validated: {json_count}")
+print(f"Print format JSON files validated: {print_format_count}")
 if errors:
     print("\n".join(f"ERROR: {item}" for item in errors), file=sys.stderr)
     sys.exit(1)
