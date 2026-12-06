@@ -9,6 +9,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from education.api.permissions import require_management_role
 from education.education.doctype.student_applicant.student_applicant import StudentApplicant
+from education.api.iranian import normalize_iranian_national_id
 
 # test_records = frappe.get_test_records('Student Applicant')
 
@@ -44,3 +45,10 @@ class TestStudentApplicant(FrappeTestCase):
         with patch.object(applicant, "_check_learner_management_access"):
             with self.assertRaises(frappe.ValidationError):
                 applicant.reject()
+
+    def test_iranian_national_id_normalizes_persian_digits(self):
+        self.assertEqual(normalize_iranian_national_id("۱۲۳۴۵۶۷۸۹۱"), "1234567891")
+
+    def test_iranian_national_id_rejects_invalid_checksum(self):
+        with self.assertRaises(frappe.ValidationError):
+            normalize_iranian_national_id("1234567890")
