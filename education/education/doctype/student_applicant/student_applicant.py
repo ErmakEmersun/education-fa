@@ -9,6 +9,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import getdate, today
 
 from education.api.permissions import require_management_role
+from education.api.iranian import validate_unique_iranian_national_id
 
 from education.education.doctype.admission_register.admission_register import (
 	STATUS_ADMISSION_OPEN,
@@ -21,6 +22,10 @@ STUDENT_FIELDS = (
 	"first_name",
 	"middle_name",
 	"last_name",
+	"father_name",
+	"national_id",
+	"emergency_contact_name",
+	"emergency_contact_phone",
 	"email_address",
 	"image",
 	"date_of_birth",
@@ -61,6 +66,11 @@ class StudentApplicant(Document):
 		self.validate_dates()
 		self.validate_term()
 		self.populate_from_student()
+		self.national_id = validate_unique_iranian_national_id(
+			self.national_id,
+			applicant_name=self.name,
+			linked_student=self.student if self.is_already_a_student else None,
+		)
 		self.validate_email_address()
 		self.validate_admission_register()
 		self.validate_student_batch()
