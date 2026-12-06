@@ -17,7 +17,7 @@
    "role": "Education Training Manager"
   }
  ],
- "content": "[{\"id\":\"education_training_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>مدیریت آموزش</b></span>\",\"col\":12}}]",
+ "content": "[{\"id\":\"education_training_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>مدیریت آموزش</b></span>\",\"col\":12}},{\"id\":\"education_training_card_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_courses\",\"label\":\"دوره‌ها\",\"col\":3}},{\"id\":\"education_training_card_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_batches\",\"label\":\"گروه‌های آموزشی\",\"col\":3}},{\"id\":\"education_training_card_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_sessions\",\"label\":\"جلسات\",\"col\":3}},{\"id\":\"education_training_card_4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_attendance\",\"label\":\"حضور و غیاب\",\"col\":3}},{\"id\":\"education_training_card_5\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_assessments\",\"label\":\"ارزیابی‌ها\",\"col\":3}}]",
  "links": [
   {
    "hidden": 0,
@@ -181,7 +181,28 @@
  ],
  "charts": [],
  "shortcuts": [],
- "number_cards": [],
+ "number_cards": [
+  {
+   "number_card_name": "yarh_total_courses",
+   "label": "دوره‌ها"
+  },
+  {
+   "number_card_name": "yarh_total_batches",
+   "label": "گروه‌های آموزشی"
+  },
+  {
+   "number_card_name": "yarh_total_sessions",
+   "label": "جلسات"
+  },
+  {
+   "number_card_name": "yarh_total_attendance",
+   "label": "حضور و غیاب"
+  },
+  {
+   "number_card_name": "yarh_total_assessments",
+   "label": "ارزیابی‌ها"
+  }
+ ],
  "quick_lists": [],
  "custom_blocks": []
 }
