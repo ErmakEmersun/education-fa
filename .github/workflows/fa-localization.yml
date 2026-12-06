@@ -11,6 +11,7 @@ on:
       - 'education/install.py'
       - 'education/hooks.py'
       - 'education/education/test_*.py'
+      - 'education/education/doctype/**/*.py'
       - 'frontend/**'
       - 'scripts/**'
       - '.github/workflows/fa-localization.yml'
