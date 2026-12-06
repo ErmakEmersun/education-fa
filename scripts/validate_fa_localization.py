@@ -80,7 +80,7 @@ PERMISSION_POLICY = {
     },
     "course_enrollment": {
         "Education Executive Manager": {"read", "write", "create", "delete", "submit"},
-        "Education Learner Manager": {"read", "write", "create"},
+        "Education Learner Manager": {"read", "write", "create", "submit"},
         "Education Training Manager": {"read"},
         "Education Faculty Manager": {"read"},
         "_forbidden": {"Academics User"},
