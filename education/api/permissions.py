@@ -75,10 +75,10 @@ def get_visible_workspaces(roles):
     """Return workspace metadata without exposing any business records."""
     role_set = set(roles or [])
 
-    if EXECUTIVE_ROLE in role_set:
+    if EXECUTIVE_ROLE in role_set or "System Manager" in role_set:
         workspaces = list(WORKSPACE_ROLES.items())
         return {
-            "role": EXECUTIVE_ROLE,
+            "role": EXECUTIVE_ROLE if EXECUTIVE_ROLE in role_set else "System Manager",
             "can_switch_workspace": True,
             "workspaces": [
                 {"key": role_data["key"], "label": role_data["label"],
@@ -125,7 +125,7 @@ def has_app_permission():
         return True
 
     roles = set(frappe.get_roles(frappe.session.user))
-    return bool(roles.intersection(set(WORKSPACE_ROLES) | LEGACY_ROLES))
+    return bool(roles.intersection(set(WORKSPACE_ROLES) | LEGACY_ROLES | {"System Manager"}))
 
 
 @frappe.whitelist()
