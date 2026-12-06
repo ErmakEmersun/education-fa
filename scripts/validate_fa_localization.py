@@ -151,6 +151,12 @@ PERMISSION_POLICY = {
         "Education Learner Manager": {"read"},
         "_forbidden": {"Academics User"},
     },
+    "student_id_card": {
+        "Education Executive Manager": {"read", "write", "create", "print", "report"},
+        "Education Learner Manager": {"read", "write", "create", "print", "report"},
+        "Education Training Manager": {"read", "print"},
+        "Education Faculty Manager": {"read", "print"},
+    },
 }
 
 for doctype_name, policy in PERMISSION_POLICY.items():
