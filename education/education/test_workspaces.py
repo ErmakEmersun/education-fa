@@ -103,3 +103,94 @@ class TestEducationWorkspaces(FrappeTestCase):
         self.assertTrue(attendance["Education Training Manager"].submit)
         self.assertFalse(attendance["Education Learner Manager"].write)
         self.assertTrue(attendance["Education Executive Manager"].delete)
+
+
+    def test_core_doctypes_remove_legacy_broad_management_grants(self):
+        forbidden_roles = {
+            "Student": {"Academics User"},
+            "Student Applicant": {"Academics User"},
+            "Faculty": {"Education Manager", "Academics User"},
+            "Course": {"Education Manager", "Academics User", "Faculty"},
+            "Course Enrollment": {"Academics User"},
+            "Student Attendance": {"Academics User"},
+            "Student Admission": {"Academics User"},
+            "Student Batch Name": {"Academics User"},
+            "Program": {"Academics User", "Faculty"},
+            "Subject Schedule": {"Academics User"},
+            "Assessment Plan": {"Academics User"},
+            "Assessment Result": {"Academics User"},
+            "Grade Book": {"Academics User", "Education Manager"},
+            "Student Leave Application": {"Academics User"},
+        }
+        for doctype, forbidden in forbidden_roles.items():
+            with self.subTest(doctype=doctype):
+                assigned_roles = {
+                    row.role for row in frappe.get_meta(doctype).permissions
+                }
+                self.assertTrue(
+                    forbidden.isdisjoint(assigned_roles),
+                    f"{doctype} still grants broad access to {forbidden & assigned_roles}",
+                )
+
+    def test_admission_and_academic_records_have_management_permissions(self):
+        expectations = {
+            "Student Admission": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Learner Manager": ("read", "write", "create"),
+                "Education Training Manager": ("read",),
+            },
+            "Admission Register": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Learner Manager": ("read", "write", "create"),
+                "Education Training Manager": ("read",),
+            },
+            "Student Batch Name": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Training Manager": ("read", "write", "create"),
+                "Education Faculty Manager": ("read",),
+            },
+            "Program": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Training Manager": ("read", "write", "create"),
+                "Education Learner Manager": ("read",),
+            },
+            "Subject Schedule": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Training Manager": ("read", "write", "create"),
+                "Education Faculty Manager": ("read", "write", "create"),
+            },
+            "Assessment Plan": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Training Manager": ("read", "write", "create", "submit"),
+                "Education Faculty Manager": ("read",),
+            },
+            "Assessment Result": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Training Manager": ("read", "write", "create", "submit"),
+                "Education Faculty Manager": ("read",),
+                "Education Learner Manager": ("read",),
+            },
+            "Grade Book": {
+                "Education Executive Manager": ("read", "write", "create", "delete"),
+                "Education Training Manager": ("read", "write", "create"),
+                "Education Faculty Manager": ("read",),
+                "Education Learner Manager": ("read",),
+            },
+        }
+        for doctype, role_expectations in expectations.items():
+            permissions = {
+                row.role: row for row in frappe.get_meta(doctype).permissions
+            }
+            for role, properties in role_expectations.items():
+                with self.subTest(doctype=doctype, role=role):
+                    self.assertIn(role, permissions)
+                    for property_name in properties:
+                        self.assertTrue(
+                            getattr(permissions[role], property_name),
+                            f"{role} lacks {property_name} on {doctype}",
+                        )
+                    if role != "Education Executive Manager":
+                        self.assertFalse(
+                            permissions[role].delete,
+                            f"{role} must not physically delete {doctype} records",
+                        )
