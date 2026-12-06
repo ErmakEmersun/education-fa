@@ -212,6 +212,20 @@ def create_education_yarh_executive_permissions():
         pluck="name",
     )
     for doctype in doctypes:
+        existing = next(
+            (
+                permission
+                for permission in frappe.get_meta(doctype).permissions
+                if permission.role == role_name
+            ),
+            None,
+        )
+        if existing and all(
+            getattr(existing, permission_type, 0)
+            for permission_type in ("read", "write", "create", "delete")
+        ):
+            continue
+
         add_permission(doctype, role_name, 0)
         for permission_type in permission_types:
             update_permission_property(
