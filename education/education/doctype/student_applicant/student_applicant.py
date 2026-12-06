@@ -348,7 +348,14 @@ class StudentApplicant(Document):
 				frappe.throw(_("Please select the Student record to update."))
 			student = self.update_student()
 		else:
-			student = self.create_student()
+			existing_student = self.student or frappe.db.get_value(
+				"Student", {"student_applicant": self.name}, "name"
+			)
+			if existing_student:
+				self.student = existing_student
+				student = self.update_student()
+			else:
+				student = self.create_student()
 
 		self.db_set("student", student.name)
 		self.db_set("application_status", "Approved")
@@ -373,8 +380,8 @@ class StudentApplicant(Document):
 	def reject(self):
 		"""Mark the application as Rejected without running full form validation."""
 		self._check_learner_management_access("write")
-		if self.application_status not in ("Applied", "Approved"):
-			frappe.throw(_("Only applications with status Applied or Approved can be rejected."))
+		if self.application_status != "Applied":
+			frappe.throw(_("Only applications with status Applied can be rejected."))
 
 		self.db_set("application_status", "Rejected")
 		self.add_comment(
