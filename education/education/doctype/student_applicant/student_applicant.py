@@ -8,6 +8,8 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import getdate, today
 
+from education.api.permissions import require_management_role
+
 from education.education.doctype.admission_register.admission_register import (
 	STATUS_ADMISSION_OPEN,
 )
@@ -35,7 +37,20 @@ STUDENT_FIELDS = (
 )
 
 
+LEARNER_MANAGEMENT_ROLES = {
+    "Education Executive Manager",
+    "Education Learner Manager",
+}
+
+
 class StudentApplicant(Document):
+    def _check_learner_management_access(self, permission_type="read"):
+        require_management_role(
+            LEARNER_MANAGEMENT_ROLES,
+            doc=self,
+            permission_type=permission_type,
+        )
+
 	def autoname(self):
 		from frappe.model.naming import set_name_by_naming_series
 
@@ -175,10 +190,12 @@ class StudentApplicant(Document):
 
 	@frappe.whitelist()
 	def get_student_details(self):
+		self._check_learner_management_access("read")
 		if not self.is_already_a_student or not self.student:
 			return {}
 
 		student = frappe.get_doc("Student", self.student)
+		student.check_permission("read")
 		return {
 			**{field: student.get(field) for field in STUDENT_FIELDS},
 			"guardians": [
@@ -279,10 +296,12 @@ class StudentApplicant(Document):
 	@frappe.whitelist()
 	def get_admission_register_details(self):
 		"""Return details of the linked Admission Register to populate the form."""
+		self._check_learner_management_access("read")
 		if not self.admission_register:
 			return {}
 
 		register = frappe.get_doc("Admission Register", self.admission_register)
+		register.check_permission("read")
 		return {
 			"admission_based_on": register.admission_based_on,
 			"academic_year": register.academic_year,
@@ -297,10 +316,15 @@ class StudentApplicant(Document):
 
 	@frappe.whitelist()
 	def get_course_fee_amount(self):
+		self._check_learner_management_access("read")
 		if self.admission_based_on == "Course":
-			return frappe.db.get_value("Admission Register", self.admission_register, "course_fee_amount")
+			register = frappe.get_doc("Admission Register", self.admission_register)
+			register.check_permission("read")
+			return register.course_fee_amount
 
 		if self.admission_based_on == "Program":
+			register = frappe.get_doc("Admission Register", self.admission_register)
+			register.check_permission("read")
 			return frappe.db.get_value(
 				"Admission Register Course",
 				{"parent": self.admission_register, "course": self.course},
@@ -310,6 +334,7 @@ class StudentApplicant(Document):
 	@frappe.whitelist()
 	def approve(self):
 		"""Create or update the Student and mark the application as Approved."""
+		self._check_learner_management_access("write")
 		if self.application_status not in ("Applied", "Rejected"):
 			frappe.throw(_("Only applications with status Applied or Rejected can be approved."))
 
@@ -327,6 +352,12 @@ class StudentApplicant(Document):
 
 		self.db_set("student", student.name)
 		self.db_set("application_status", "Approved")
+		self.add_comment(
+			"Info",
+			_("Application approved by {0}; linked Student: {1}.").format(
+				frappe.session.user, student.name
+			),
+		)
 
 		frappe.msgprint(
 			(
@@ -341,10 +372,15 @@ class StudentApplicant(Document):
 	@frappe.whitelist()
 	def reject(self):
 		"""Mark the application as Rejected without running full form validation."""
+		self._check_learner_management_access("write")
 		if self.application_status not in ("Applied", "Approved"):
 			frappe.throw(_("Only applications with status Applied or Approved can be rejected."))
 
 		self.db_set("application_status", "Rejected")
+		self.add_comment(
+			"Info",
+			_("Application rejected by {0}.").format(frappe.session.user),
+		)
 		frappe.msgprint(_("Application has been rejected."), alert=True)
 
 	def update_student(self):
@@ -376,6 +412,7 @@ class StudentApplicant(Document):
 	@frappe.whitelist()
 	def enroll_in_course(self):
 		"""Enroll the approved student in the selected course."""
+		self._check_learner_management_access("write")
 		if self.application_status != "Approved":
 			frappe.throw(_("Only approved applications can be enrolled."))
 
@@ -393,6 +430,12 @@ class StudentApplicant(Document):
 			raise
 
 		self.db_set("application_status", "Admitted")
+		self.add_comment(
+			"Info",
+			_("Student enrolled by {0}; Course Enrollment: {1}.").format(
+				frappe.session.user, enrollment_name
+			),
+		)
 
 		return enrollment_name
 
