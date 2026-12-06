@@ -191,6 +191,49 @@ for doctype_name, policy in PERMISSION_POLICY.items():
         if role_name != "Education Executive Manager" and permission.get("delete"):
             errors.append(f"{doctype_name}: {role_name} must not physically delete records")
 
+
+WORKSPACE_POLICY = {
+    "education_executive": "Education Executive Manager",
+    "education_training": "Education Training Manager",
+    "education_learners": "Education Learner Manager",
+    "education_faculty": "Education Faculty Manager",
+}
+for workspace_name, expected_role in WORKSPACE_POLICY.items():
+    workspace_path = (
+        ROOT / "education" / "education" / "workspace"
+        / workspace_name / f"{workspace_name}.json"
+    )
+    try:
+        workspace = json.loads(workspace_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{workspace_path.relative_to(ROOT)}: cannot validate workspace ({exc})")
+        continue
+
+    roles = [row.get("role") for row in workspace.get("roles", [])]
+    if roles != [expected_role]:
+        errors.append(
+            f"{workspace_name}: expected only {expected_role}, found {roles}"
+        )
+    if workspace.get("module") != "Education":
+        errors.append(f"{workspace_name}: workspace must belong to the Education module")
+    if workspace.get("public") != 1 or workspace.get("is_hidden") != 0:
+        errors.append(f"{workspace_name}: workspace must be visible to its assigned role")
+    if workspace.get("type") != "Workspace":
+        errors.append(f"{workspace_name}: invalid workspace type")
+
+legacy_workspace_path = (
+    ROOT / "education" / "education" / "workspace" / "education" / "education.json"
+)
+try:
+    legacy_workspace = json.loads(legacy_workspace_path.read_text(encoding="utf-8"))
+    legacy_roles = {row.get("role") for row in legacy_workspace.get("roles", [])}
+    if legacy_roles != {"System Manager", "Education Executive Manager"}:
+        errors.append(
+            "legacy Education workspace must be restricted to executive administrators"
+        )
+except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+    errors.append(f"legacy Education workspace: cannot validate roles ({exc})")
+
 print(f"Persian translation rows: {len(rows)}")
 print(f"Doctype JSON files validated: {json_count}")
 if errors:
