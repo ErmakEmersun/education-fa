@@ -100,7 +100,7 @@ PERMISSION_POLICY = {
     },
     "admission_register": {
         "Education Executive Manager": {"read", "write", "create", "delete"},
-        "Education Learner Manager": {"read", "write", "create"},
+        "Education Learner Manager": {"read", "write", "create", "submit"},
         "Education Training Manager": {"read"},
     },
     "student_batch_name": {
