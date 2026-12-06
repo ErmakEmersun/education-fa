@@ -31,6 +31,19 @@ class StudentIDCard(Document):
             if getdate(self.expiry_date) < getdate(self.issue_date):
                 frappe.throw(_("Card expiry date cannot be before the issue date."))
 
+        if not self.is_new() and self.has_value_changed("status"):
+            frappe.throw(_("Use the revoke action to change a card's status."))
+
+        if self.is_new() and not self.flags.get("allow_reissue"):
+            active_card = frappe.db.get_value(
+                "Student ID Card", {"student": self.student, "status": "Issued"}, "name"
+            )
+            if active_card:
+                frappe.throw(
+                    _("Student {0} already has an active card {1}. Use the reissue action.")
+                    .format(frappe.bold(self.student), frappe.bold(active_card))
+                )
+
         if self.is_new():
             self.status = "Issued"
             self.issue_date = self.issue_date or today()
@@ -108,7 +121,9 @@ def issue_student_id_card(student, expiry_date=None):
             "student": student_doc.name,
             "expiry_date": expiry_date,
         }
-    ).insert(ignore_permissions=True)
+    )
+    card.flags.allow_reissue = True
+    card.insert(ignore_permissions=True)
 
     previous_cards = frappe.get_all(
         "Student ID Card",
