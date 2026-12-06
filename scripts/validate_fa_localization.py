@@ -43,6 +43,154 @@ for path in sorted(DOCTYPE_ROOT.rglob("*.json")):
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         errors.append(f"{path.relative_to(ROOT)}: invalid JSON ({exc})")
 
+
+# Validate the custom management permission model without a running Frappe site.
+MANAGEMENT_ROLES = {
+    "Education Executive Manager",
+    "Education Training Manager",
+    "Education Learner Manager",
+    "Education Faculty Manager",
+}
+PERMISSION_POLICY = {
+    "student": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Learner Manager": {"read", "write", "create"},
+        "Education Training Manager": {"read"},
+        "Education Faculty Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "student_applicant": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Learner Manager": {"read", "write", "create"},
+        "_forbidden": {"Academics User"},
+    },
+    "faculty": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Faculty Manager": {"read", "write", "create"},
+        "Education Training Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Education Manager", "Academics User"},
+    },
+    "course": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create"},
+        "Education Faculty Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Education Manager", "Academics User", "Faculty"},
+    },
+    "course_enrollment": {
+        "Education Executive Manager": {"read", "write", "create", "delete", "submit"},
+        "Education Learner Manager": {"read", "write", "create"},
+        "Education Training Manager": {"read"},
+        "Education Faculty Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "student_attendance": {
+        "Education Executive Manager": {"read", "write", "create", "delete", "submit"},
+        "Education Training Manager": {"read", "write", "create", "submit"},
+        "Education Learner Manager": {"read"},
+        "Education Faculty Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "student_admission": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Learner Manager": {"read", "write", "create"},
+        "Education Training Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "admission_register": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Learner Manager": {"read", "write", "create"},
+        "Education Training Manager": {"read"},
+    },
+    "student_batch_name": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create"},
+        "Education Faculty Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "program": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create"},
+        "Education Faculty Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Academics User", "Faculty"},
+    },
+    "subject_schedule": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create"},
+        "Education Faculty Manager": {"read", "write", "create"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "assessment_plan": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create", "submit"},
+        "Education Faculty Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "assessment_result": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create", "submit"},
+        "Education Faculty Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+    "grade_book": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create"},
+        "Education Faculty Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Academics User", "Education Manager"},
+    },
+    "student_leave_application": {
+        "Education Executive Manager": {"read", "write", "create", "delete"},
+        "Education Training Manager": {"read", "write", "create", "submit"},
+        "Education Faculty Manager": {"read"},
+        "Education Learner Manager": {"read"},
+        "_forbidden": {"Academics User"},
+    },
+}
+
+for doctype_name, policy in PERMISSION_POLICY.items():
+    doctype_path = DOCTYPE_ROOT / doctype_name / f"{doctype_name}.json"
+    try:
+        doctype_data = json.loads(doctype_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{doctype_path.relative_to(ROOT)}: cannot validate permissions ({exc})")
+        continue
+
+    permission_rows = doctype_data.get("permissions", [])
+    by_role = {}
+    for permission in permission_rows:
+        role_name = permission.get("role")
+        if role_name in by_role:
+            errors.append(f"{doctype_name}: duplicate permission row for {role_name}")
+        by_role[role_name] = permission
+
+    forbidden = policy.get("_forbidden", set())
+    leaked = forbidden.intersection(by_role)
+    if leaked:
+        errors.append(f"{doctype_name}: legacy broad roles still have access: {sorted(leaked)}")
+
+    for role_name, required_permissions in policy.items():
+        if role_name.startswith("_"):
+            continue
+        permission = by_role.get(role_name)
+        if permission is None:
+            errors.append(f"{doctype_name}: missing management role {role_name}")
+            continue
+        missing_permissions = sorted(
+            name for name in required_permissions if not permission.get(name)
+        )
+        if missing_permissions:
+            errors.append(
+                f"{doctype_name}: {role_name} missing {', '.join(missing_permissions)}"
+            )
+        if role_name != "Education Executive Manager" and permission.get("delete"):
+            errors.append(f"{doctype_name}: {role_name} must not physically delete records")
+
 print(f"Persian translation rows: {len(rows)}")
 print(f"Doctype JSON files validated: {json_count}")
 if errors:
