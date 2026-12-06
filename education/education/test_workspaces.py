@@ -194,3 +194,23 @@ class TestEducationWorkspaces(FrappeTestCase):
                             permissions[role].delete,
                             f"{role} must not physically delete {doctype} records",
                         )
+
+
+    def test_executive_has_full_access_to_all_education_doctypes(self):
+        doctypes = frappe.get_all(
+            "DocType",
+            filters={"module": "Education", "istable": 0},
+            pluck="name",
+        )
+        required_permissions = ("read", "write", "create", "delete")
+        for doctype in doctypes:
+            permissions = {
+                row.role: row for row in frappe.get_meta(doctype).permissions
+            }
+            with self.subTest(doctype=doctype):
+                self.assertIn("Education Executive Manager", permissions)
+                for permission_name in required_permissions:
+                    self.assertTrue(
+                        getattr(permissions["Education Executive Manager"], permission_name),
+                        f"Executive role lacks {permission_name} on {doctype}",
+                    )
