@@ -214,3 +214,12 @@ class TestEducationWorkspaces(FrappeTestCase):
                         getattr(permissions["Education Executive Manager"], permission_name),
                         f"Executive role lacks {permission_name} on {doctype}",
                     )
+
+
+    def test_system_manager_can_see_all_management_workspaces(self):
+        result = get_visible_workspaces(["System Manager"])
+        self.assertTrue(result["can_switch_workspace"])
+        self.assertEqual(
+            {item["key"] for item in result["workspaces"]},
+            {"executive", "training", "learners", "faculty"},
+        )
