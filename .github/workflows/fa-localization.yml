@@ -42,7 +42,7 @@ jobs:
       - name: Validate translation CSV and DocType JSON
         run: python scripts/validate_fa_localization.py
       - name: Check syntax of workspace backend and tests
-        run: python -m compileall -q education/api education/install.py education/hooks.py education/education/test_workspaces.py
+        run: python -m compileall -q education/api education/install.py education/hooks.py education/education
 
   student-portal-build:
     name: Build student portal
