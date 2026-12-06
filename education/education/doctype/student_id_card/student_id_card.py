@@ -96,6 +96,8 @@ def issue_student_id_card(student, expiry_date=None):
     require_management_role(CARD_MANAGEMENT_ROLES)
     student_doc = frappe.get_doc("Student", student)
     student_doc.check_permission("read")
+    if not student_doc.enabled:
+        frappe.throw(_("Disabled students cannot be issued an active ID card."))
 
     if expiry_date and getdate(expiry_date) < getdate(today()):
         frappe.throw(_("Card expiry date cannot be in the past."))
