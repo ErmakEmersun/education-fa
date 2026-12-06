@@ -223,3 +223,16 @@ class TestEducationWorkspaces(FrappeTestCase):
             {item["key"] for item in result["workspaces"]},
             {"executive", "training", "learners", "faculty"},
         )
+
+
+    def test_workspace_api_routes_match_shipped_workspaces(self):
+        cases = {
+            "Education Executive Manager": "/app/education-executive",
+            "Education Training Manager": "/app/education-training",
+            "Education Learner Manager": "/app/education-learners",
+            "Education Faculty Manager": "/app/education-faculty",
+        }
+        for role, expected_route in cases.items():
+            with self.subTest(role=role):
+                result = get_visible_workspaces([role])
+                self.assertEqual(result["workspaces"][0]["route"], expected_route)
