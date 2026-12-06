@@ -74,7 +74,8 @@ for doctype_name in ("student", "student_applicant"):
 # Validate standard print-format assets independently from DocType JSON.
 PRINT_FORMAT_ROOT = ROOT / "education" / "education" / "print_format"
 print_format_count = 0
-for path in sorted(PRINT_FORMAT_ROOT.rglob("*.json")) if PRINT_FORMAT_ROOT.exists() else []:
+print_format_paths = sorted(PRINT_FORMAT_ROOT.rglob("*.json")) if PRINT_FORMAT_ROOT.exists() else []
+for path in print_format_paths:
     try:
         print_format = json.loads(path.read_text(encoding="utf-8"))
         print_format_count += 1
