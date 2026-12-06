@@ -9,6 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_link_to_form
 
+from education.api.permissions import require_management_role
 from education.education.doctype.admission_register.admission_register import (
 	ENROLLMENT_ALLOWED_STATUSES,
 )
@@ -53,7 +54,7 @@ class CourseEnrollment(Document):
 
 	def on_submit(self):
 		self.update_student_joining_date()
-		self.create_or_retry_fee_plan()
+		self._run_billing_workflow()
 		self.create_subject_registration()
 
 	def on_cancel(self):
@@ -80,7 +81,16 @@ class CourseEnrollment(Document):
 
 	@frappe.whitelist()
 	def create_or_retry_fee_plan(self):
-		"""Create or retry the Fee Plan and invoices without blocking enrollment."""
+		"""Allow only executive management to manually retry billing operations."""
+		require_management_role(
+			{"Education Executive Manager"},
+			doc=self,
+			permission_type="read",
+		)
+		return self._run_billing_workflow()
+
+	def _run_billing_workflow(self):
+		"""Run billing as part of enrollment submission or an authorized retry."""
 		if self.docstatus != 1:
 			frappe.throw(_("Submit the Course Enrollment before creating a Fee Plan."))
 
