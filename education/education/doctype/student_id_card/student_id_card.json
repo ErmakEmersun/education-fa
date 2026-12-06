@@ -27,7 +27,8 @@
    "label": "Naming Series",
    "options": "EDU-CARD-.YYYY.-",
    "reqd": 1,
-   "hidden": 1
+   "hidden": 1,
+   "default": "EDU-CARD-.YYYY.-"
   },
   {
    "fieldname": "student",
