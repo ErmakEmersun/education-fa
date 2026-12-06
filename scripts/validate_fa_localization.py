@@ -234,6 +234,76 @@ try:
 except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
     errors.append(f"legacy Education workspace: cannot validate roles ({exc})")
 
+
+NUMBER_CARD_POLICY = {
+    "yarh_total_students": "Student",
+    "yarh_total_courses": "Course",
+    "yarh_total_faculty": "Faculty",
+    "yarh_total_enrollments": "Course Enrollment",
+    "yarh_total_applicants": "Student Applicant",
+    "yarh_total_batches": "Student Batch Name",
+    "yarh_total_sessions": "Subject Schedule",
+    "yarh_total_assessments": "Assessment Result",
+    "yarh_total_attendance": "Student Attendance",
+}
+for card_name, expected_doctype in NUMBER_CARD_POLICY.items():
+    card_path = ROOT / "education" / "number_card" / card_name / f"{card_name}.json"
+    try:
+        card = json.loads(card_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{card_path.relative_to(ROOT)}: cannot validate number card ({exc})")
+        continue
+    if card.get("doctype") != "Number Card" or card.get("type") != "Document Type":
+        errors.append(f"{card_name}: invalid Number Card type")
+    if card.get("document_type") != expected_doctype or card.get("function") != "Count":
+        errors.append(f"{card_name}: expected a Count card for {expected_doctype}")
+    if card.get("module") != "Education" or card.get("is_standard") != 1:
+        errors.append(f"{card_name}: number card must be a standard Education asset")
+    try:
+        json.loads(card.get("filters_json") or "[]")
+        json.loads(card.get("dynamic_filters_json") or "[]")
+    except (TypeError, json.JSONDecodeError) as exc:
+        errors.append(f"{card_name}: invalid filter JSON ({exc})")
+
+WORKSPACE_CARD_POLICY = {
+    "education_executive": {
+        "yarh_total_students", "yarh_total_courses",
+        "yarh_total_faculty", "yarh_total_enrollments",
+    },
+    "education_training": {
+        "yarh_total_courses", "yarh_total_batches", "yarh_total_sessions",
+        "yarh_total_attendance", "yarh_total_assessments",
+    },
+    "education_learners": {
+        "yarh_total_students", "yarh_total_applicants",
+        "yarh_total_enrollments", "yarh_total_batches",
+    },
+    "education_faculty": {
+        "yarh_total_faculty", "yarh_total_sessions",
+        "yarh_total_assessments", "yarh_total_attendance",
+    },
+}
+for workspace_name, expected_cards in WORKSPACE_CARD_POLICY.items():
+    workspace_path = (
+        ROOT / "education" / "education" / "workspace"
+        / workspace_name / f"{workspace_name}.json"
+    )
+    try:
+        workspace = json.loads(workspace_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        continue
+    actual_cards = {
+        row.get("number_card_name") for row in workspace.get("number_cards", [])
+    }
+    if actual_cards != expected_cards:
+        errors.append(
+            f"{workspace_name}: KPI cards mismatch; expected {sorted(expected_cards)}, "
+            f"found {sorted(actual_cards)}"
+        )
+    for card_name in actual_cards:
+        if card_name not in NUMBER_CARD_POLICY:
+            errors.append(f"{workspace_name}: unknown KPI card {card_name}")
+
 print(f"Persian translation rows: {len(rows)}")
 print(f"Doctype JSON files validated: {json_count}")
 if errors:
