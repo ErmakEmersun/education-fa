@@ -17,7 +17,7 @@
    "role": "Education Faculty Manager"
   }
  ],
- "content": "[{\"id\":\"education_faculty_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>مدیریت مربیان و اساتید</b></span>\",\"col\":12}}]",
+ "content": "[{\"id\":\"education_faculty_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>مدیریت مربیان و اساتید</b></span>\",\"col\":12}},{\"id\":\"education_faculty_card_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_faculty\",\"label\":\"اساتید\",\"col\":3}},{\"id\":\"education_faculty_card_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_sessions\",\"label\":\"جلسات تدریس\",\"col\":3}},{\"id\":\"education_faculty_card_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_assessments\",\"label\":\"ارزیابی‌ها\",\"col\":3}},{\"id\":\"education_faculty_card_4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"yarh_total_attendance\",\"label\":\"حضور و غیاب\",\"col\":3}}]",
  "links": [
   {
    "hidden": 0,
@@ -148,7 +148,24 @@
  ],
  "charts": [],
  "shortcuts": [],
- "number_cards": [],
+ "number_cards": [
+  {
+   "number_card_name": "yarh_total_faculty",
+   "label": "اساتید"
+  },
+  {
+   "number_card_name": "yarh_total_sessions",
+   "label": "جلسات تدریس"
+  },
+  {
+   "number_card_name": "yarh_total_assessments",
+   "label": "ارزیابی‌ها"
+  },
+  {
+   "number_card_name": "yarh_total_attendance",
+   "label": "حضور و غیاب"
+  }
+ ],
  "quick_lists": [],
  "custom_blocks": []
 }
