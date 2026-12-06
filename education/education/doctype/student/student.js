@@ -69,3 +69,60 @@ frappe.ui.form.on('Self Assessed Skill', {
       }
   },
 })
+
+
+frappe.ui.form.on("Student", {
+	refresh(frm) {
+		if (frm.is_new()) return;
+
+		const can_manage_cards =
+			frappe.user.has_role("Education Executive Manager") ||
+			frappe.user.has_role("Education Learner Manager");
+
+		if (!can_manage_cards) return;
+
+		frm.add_custom_button(
+			__("Issue ID Card"),
+			() => {
+				frappe.prompt(
+					[
+						{
+							fieldname: "expiry_date",
+							fieldtype: "Date",
+							label: __("Expiry Date"),
+							reqd: 0,
+						},
+					],
+					(values) => {
+						frappe.call({
+							method: "education.education.doctype.student_id_card.student_id_card.issue_student_id_card",
+							args: {
+								student: frm.doc.name,
+								expiry_date: values.expiry_date || null,
+							},
+							freeze: true,
+							freeze_message: __("Issuing secure ID card..."),
+							callback: (response) => {
+								if (!response.message) return;
+								frappe.show_alert({
+									message: __("Student ID card {0} issued", [response.message.name]),
+									indicator: "green",
+								});
+								frappe.set_route("Form", "Student ID Card", response.message.name);
+							},
+						});
+					},
+					__("Issue Student ID Card"),
+					__("Issue")
+				);
+			},
+			__("Identity")
+		);
+
+		frm.add_custom_button(
+			__("View ID Card History"),
+			() => frappe.set_route("List", "Student ID Card", { student: frm.doc.name }),
+			__("Identity")
+		);
+	},
+});
