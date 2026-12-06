@@ -409,3 +409,34 @@ Iranian National ID is not valid.,کد ملی معتبر نیست.
 Iranian National ID checksum is not valid.,رقم کنترلی کد ملی صحیح نیست.
 National ID {0} is already assigned to Student {1}.,کد ملی {0} قبلاً به فراگیر {1} اختصاص یافته است.
 National ID {0} is already used by Student Applicant {1}.,کد ملی {0} قبلاً در درخواست فراگیر {1} استفاده شده است.
+Student ID Card,کارت شناسایی فراگیر
+Issue Date,تاریخ صدور
+Expiry Date,تاریخ انقضا
+Secure Verification,استعلام امن
+Verification Token Hash,هش توکن استعلام
+Verification QR Code,کد QR استعلام
+Issued By,صادرکننده
+Revocation History,سوابق ابطال
+Revoked By,ابطال‌کننده
+Revoked On,تاریخ ابطال
+Revocation Reason,علت ابطال
+Issue ID Card,صدور کارت شناسایی
+View ID Card History,مشاهده سوابق کارت
+Issue Student ID Card,صدور کارت شناسایی فراگیر
+Identity,هویت
+Issuing secure ID card...,در حال صدور کارت شناسایی امن...
+Student ID card {0} issued,کارت شناسایی فراگیر {0} صادر شد
+A valid Student record is required.,انتخاب پرونده معتبر فراگیر الزامی است.
+Card expiry date cannot be before the issue date.,تاریخ انقضای کارت نمی‌تواند قبل از تاریخ صدور باشد.
+Could not generate the secure card verification QR code.,تولید کد QR استعلام امن کارت امکان‌پذیر نشد.
+Only an issued card can be revoked.,فقط کارت صادرشده قابل ابطال است.
+A reason is required to revoke a card.,برای ابطال کارت، درج علت الزامی است.
+Card revoked by {0}. Reason: {1},کارت توسط {0} با این علت باطل شد: {1}
+Disabled students cannot be issued an active ID card.,برای فراگیر غیرفعال نمی‌توان کارت فعال صادر کرد.
+Card expiry date cannot be in the past.,تاریخ انقضای کارت نمی‌تواند در گذشته باشد.
+Use the revoke action to change a card's status.,برای تغییر وضعیت کارت از عملیات ابطال استفاده کنید.
+Student {0} already has an active card {1}. Use the reissue action.,فراگیر {0} از قبل کارت فعال {1} دارد؛ برای صدور مجدد از عملیات صدور کارت استفاده کنید.
+Invalid,نامعتبر
+Valid,معتبر
+Revoked,باطل‌شده
+Expired,منقضی‌شده
