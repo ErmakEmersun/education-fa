@@ -61,10 +61,10 @@ def _normalize_return_path(return_path):
 
 
 def _opaque_id(kind, value, secret):
-	if not secret:
-		raise ValueError("Missing OpenMAIC subject HMAC key")
+	if not secret or len(secret.encode()) < 32:
+		raise ValueError("OpenMAIC subject HMAC key must contain at least 32 bytes")
 	message = f"{kind}:{value}".encode()
-	digest = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+	digest = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 	return f"{kind}:{digest}"
 
 
@@ -79,7 +79,10 @@ def _load_private_key(config):
 		raise ValueError("OpenMAIC JWT signing key is not configured")
 	if isinstance(pem, str):
 		pem = pem.replace("\\n", "\n").encode("utf-8")
-	return serialization.load_pem_private_key(pem, password=None)
+	private_key = serialization.load_pem_private_key(pem, password=None)
+	if not isinstance(private_key, RSAPrivateKey) or private_key.key_size < 3072:
+		raise ValueError("OpenMAIC signing key must be RSA with at least 3072 bits")
+	return private_key
 
 
 def _build_assertion(grant, config, now=None):
