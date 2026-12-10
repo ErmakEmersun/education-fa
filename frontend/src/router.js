@@ -26,6 +26,11 @@ const routes = [
     component: () => import('@/pages/Attendance.vue'),
   },
   {
+    path: '/smart-classroom',
+    name: 'SmartClassroom',
+    component: () => import('@/pages/SmartClassroom.vue'),
+  },
+  {
     path: '/:catchAll(.*)',
     redirect: '/schedule',
   },

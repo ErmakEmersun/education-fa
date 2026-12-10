@@ -82,6 +82,11 @@ const links = [
     to: '/attendance',
     icon: UserCheck,
   },
+  {
+    label: 'کلاس هوشمند',
+    to: '/smart-classroom',
+    icon: BookOpen,
+  },
   // {
   // 	// TODO: create School Diary Page with card like CRM and from ListView go to Resource Document of each Card
   // 	label: 'Notes',
