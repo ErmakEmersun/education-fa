@@ -1,0 +1,118 @@
+import time
+from unittest.mock import Mock, patch
+
+import frappe
+import jwt
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from frappe.tests.utils import FrappeTestCase
+
+from education.api.openmaic import (
+	_build_assertion,
+	_build_jwk,
+	_hash_grant,
+	_normalize_return_path,
+	_opaque_id,
+	_require_enabled,
+	_require_service_account,
+	_require_user,
+)
+
+
+class TestOpenMAICHelpers(FrappeTestCase):
+	def setUp(self):
+		self.private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+		self.private_pem = self.private_key.private_bytes(
+			encoding=serialization.Encoding.PEM,
+			format=serialization.PrivateFormat.PKCS8,
+			encryption_algorithm=serialization.NoEncryption(),
+		).decode("utf-8")
+		self.config = {
+			"openmaic_jwt_private_key": self.private_pem,
+			"openmaic_jwt_issuer": "https://education.example.invalid",
+			"openmaic_jwt_audience": "openmaic",
+			"openmaic_jwt_kid": "test-key-1",
+			"openmaic_subject_hmac_key": "test-only-subject-key",
+		}
+
+	def test_grant_hash_is_one_way_sha256_hex(self):
+		self.assertEqual(len(_hash_grant("opaque-test-grant")), 64)
+		self.assertNotEqual(_hash_grant("opaque-test-grant"), "opaque-test-grant")
+
+	def test_return_path_is_allowlisted(self):
+		self.assertEqual(_normalize_return_path("/classroom"), "/classroom")
+		for path in ("https://attacker.invalid", "//attacker.invalid", "/classroom?next=x", "../admin"):
+			with self.assertRaises(frappe.ValidationError):
+				_normalize_return_path(path)
+
+	def test_subject_is_stable_and_pseudonymous(self):
+		first = _opaque_id("edu-user", "learner@example.invalid", "test-secret")
+		second = _opaque_id("edu-user", "learner@example.invalid", "test-secret")
+		other_key = _opaque_id("edu-user", "learner@example.invalid", "rotated-secret")
+		self.assertEqual(first, second)
+		self.assertNotEqual(first, other_key)
+		self.assertNotIn("learner@example.invalid", first)
+
+	def test_assertion_is_rs256_and_has_limited_claims(self):
+		grant = Mock(
+			user="learner@example.invalid",
+			role="learner",
+			course="COURSE-001",
+			return_path="/classroom",
+		)
+		token, payload = _build_assertion(grant, self.config, now=int(time.time()))
+		decoded = jwt.decode(
+			token,
+			self.private_key.public_key(),
+			algorithms=["RS256"],
+			audience="openmaic",
+			issuer="https://education.example.invalid",
+		)
+		self.assertEqual(decoded, payload)
+		self.assertEqual(decoded["role"], "learner")
+		self.assertEqual(decoded["exp"] - decoded["iat"], 300)
+		self.assertNotIn("email", decoded)
+		self.assertNotIn("national_id", decoded)
+
+	def test_jwks_contains_only_public_rsa_material(self):
+		jwk = _build_jwk(self.config)
+		self.assertEqual(jwk["kty"], "RSA")
+		self.assertEqual(jwk["alg"], "RS256")
+		self.assertEqual(jwk["kid"], "test-key-1")
+		self.assertNotIn("d", jwk)
+		self.assertNotIn("p", jwk)
+		self.assertNotIn("q", jwk)
+
+	def test_gateway_is_disabled_unless_explicitly_enabled(self):
+		with patch("education.api.openmaic._config", return_value={"openmaic_enabled": False}):
+			with self.assertRaises(frappe.ValidationError):
+				_require_enabled()
+
+	def test_guest_cannot_create_a_launch_grant(self):
+		with patch("frappe.session.user", "Guest"):
+			with self.assertRaises(frappe.PermissionError):
+				_require_user()
+
+	def test_only_configured_service_account_can_exchange_grants(self):
+		config = {"openmaic_service_user": "openmaic-service@example.invalid"}
+		with (
+			patch("education.api.openmaic._config", return_value=config),
+			patch("frappe.session.user", "ordinary-user@example.invalid"),
+		):
+			with self.assertRaises(frappe.PermissionError):
+				_require_service_account()
+
+		with (
+			patch("education.api.openmaic._config", return_value=config),
+			patch("frappe.session.user", "openmaic-service@example.invalid"),
+		):
+			_require_service_account()
+
+	def test_administrator_cannot_be_configured_as_openmaic_service(self):
+		config = {"openmaic_service_user": "Administrator"}
+		with (
+			patch("education.api.openmaic._config", return_value=config),
+			patch("frappe.session.user", "Administrator"),
+		):
+			with self.assertRaises(frappe.PermissionError):
+				_require_service_account()
