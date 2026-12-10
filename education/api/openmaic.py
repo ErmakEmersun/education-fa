@@ -17,7 +17,6 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
-
 GRANT_TTL_SECONDS = 60
 ASSERTION_TTL_SECONDS = 300
 ALLOWED_RETURN_PATHS = {"/classroom"}
