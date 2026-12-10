@@ -16,6 +16,7 @@ from education.api.openmaic import (
 	_require_enabled,
 	_require_service_account,
 	_require_user,
+	get_launchable_courses,
 )
 
 
@@ -89,6 +90,51 @@ class TestOpenMAICHelpers(FrappeTestCase):
 		with patch("education.api.openmaic._config", return_value={"openmaic_enabled": False}):
 			with self.assertRaises(frappe.ValidationError):
 				_require_enabled()
+
+	def test_launchable_courses_are_limited_to_current_student_enrollments(self):
+		rows = [
+			{
+				"enrollment": "EDU-CE-2026-00001",
+				"course": "CYBER-101",
+				"course_name": "مبانی امنیت سایبری",
+				"program": "Cybersecurity",
+				"academic_term": "2026-A",
+			}
+		]
+		with (
+			patch("education.api.openmaic._require_enabled"),
+			patch("education.api.openmaic._require_user", return_value="learner@example.invalid"),
+			patch("education.api.openmaic.frappe.get_all", return_value=[Mock(name="STU-001")]),
+			patch("education.api.openmaic.frappe.db.sql", return_value=rows) as query,
+		):
+			result = get_launchable_courses()
+
+		self.assertEqual(result, rows)
+		self.assertEqual(query.call_args.args[1], ("STU-001",))
+		self.assertIn("enrollment.docstatus = 1", query.call_args.args[0])
+		self.assertIn("enrollment.status = 'Running'", query.call_args.args[0])
+
+	def test_launchable_courses_return_empty_when_user_has_no_student_record(self):
+		with (
+			patch("education.api.openmaic._require_enabled"),
+			patch("education.api.openmaic._require_user", return_value="staff@example.invalid"),
+			patch("education.api.openmaic.frappe.get_all", return_value=[]),
+			patch("education.api.openmaic.frappe.db.sql") as query,
+		):
+			self.assertEqual(get_launchable_courses(), [])
+		query.assert_not_called()
+
+	def test_launchable_courses_reject_ambiguous_student_identity(self):
+		with (
+			patch("education.api.openmaic._require_enabled"),
+			patch("education.api.openmaic._require_user", return_value="learner@example.invalid"),
+			patch(
+				"education.api.openmaic.frappe.get_all",
+				return_value=[Mock(name="STU-001"), Mock(name="STU-002")],
+			),
+		):
+			with self.assertRaises(frappe.PermissionError):
+				get_launchable_courses()
 
 	def test_guest_cannot_create_a_launch_grant(self):
 		with patch("frappe.session.user", "Guest"):
