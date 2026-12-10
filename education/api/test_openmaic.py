@@ -1,4 +1,5 @@
-from unittest.mock import Mock, patch
+import time
+from unittest.mock import Mock
 
 import frappe
 import jwt
@@ -56,7 +57,7 @@ class TestOpenMAICHelpers(FrappeTestCase):
 			course="COURSE-001",
 			return_path="/classroom",
 		)
-		token, payload = _build_assertion(grant, self.config, now=1_800_000_000)
+		token, payload = _build_assertion(grant, self.config, now=int(time.time()))
 		decoded = jwt.decode(
 			token,
 			self.private_key.public_key(),
