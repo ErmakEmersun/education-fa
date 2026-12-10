@@ -13,6 +13,19 @@ pip install frappe-bench
 git clone https://github.com/frappe/frappe --branch "$BRANCH_TO_CLONE" --depth 1
 bench init --skip-assets --frappe-path ~/frappe --python "$(which python)" frappe-bench
 
+# This test MariaDB service has no TLS endpoint. Override bench-wide SSL
+# settings too, because asset builds without --site read common_site_config.
+python - <<'PY'
+import json
+from pathlib import Path
+
+config_path = Path("~/frappe-bench/sites/common_site_config.json").expanduser()
+config = json.loads(config_path.read_text()) if config_path.exists() else {}
+config["db_ssl_ca"] = None
+config["db_ssl_check_hostname"] = False
+config_path.write_text(json.dumps(config, indent=2) + "\\n")
+PY
+
 mkdir ~/frappe-bench/sites/test_site
 cp -r "${GITHUB_WORKSPACE}/.github/helper/site_config.json" ~/frappe-bench/sites/test_site/
 
