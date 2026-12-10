@@ -21,7 +21,7 @@ from education.api.openmaic import (
 
 class TestOpenMAICHelpers(FrappeTestCase):
 	def setUp(self):
-		self.private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+		self.private_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 		self.private_pem = self.private_key.private_bytes(
 			encoding=serialization.Encoding.PEM,
 			format=serialization.PrivateFormat.PKCS8,
@@ -32,7 +32,7 @@ class TestOpenMAICHelpers(FrappeTestCase):
 			"openmaic_jwt_issuer": "https://education.example.invalid",
 			"openmaic_jwt_audience": "openmaic",
 			"openmaic_jwt_kid": "test-key-1",
-			"openmaic_subject_hmac_key": "test-only-subject-key",
+			"openmaic_subject_hmac_key": "test-only-subject-key-material-32-bytes-minimum",
 		}
 
 	def test_grant_hash_is_one_way_sha256_hex(self):
@@ -46,9 +46,9 @@ class TestOpenMAICHelpers(FrappeTestCase):
 				_normalize_return_path(path)
 
 	def test_subject_is_stable_and_pseudonymous(self):
-		first = _opaque_id("edu-user", "learner@example.invalid", "test-secret")
+		first = _opaque_id("edu-user", "learner@example.invalid", "test-secret-material-32-bytes-minimum")
 		second = _opaque_id("edu-user", "learner@example.invalid", "test-secret")
-		other_key = _opaque_id("edu-user", "learner@example.invalid", "rotated-secret")
+		other_key = _opaque_id("edu-user", "learner@example.invalid", "rotated-secret-material-32-bytes-minimum")
 		self.assertEqual(first, second)
 		self.assertNotEqual(first, other_key)
 		self.assertNotIn("learner@example.invalid", first)
