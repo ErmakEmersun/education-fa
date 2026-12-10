@@ -33,7 +33,9 @@
           </h2>
           <p class="mt-1 text-sm text-gray-500">
             {{ course.program || 'دوره آموزشی' }}
-            <span v-if="course.academic_term"> · {{ course.academic_term }}</span>
+            <span v-if="course.academic_term">
+              · {{ course.academic_term }}</span
+            >
           </p>
         </div>
         <Button
@@ -46,7 +48,11 @@
       </article>
     </div>
 
-    <p v-if="loadError || launchError" class="mt-4 text-sm text-red-600" role="alert">
+    <p
+      v-if="loadError || launchError"
+      class="mt-4 text-sm text-red-600"
+      role="alert"
+    >
       {{ launchError || loadError }}
     </p>
   </div>
@@ -64,7 +70,8 @@ const courses = createResource({
   url: 'education.api.openmaic.get_launchable_courses',
   auto: true,
   onError(error) {
-    loadError.value = error?.messages?.[0] || error?.message || 'دریافت دوره‌ها ناموفق بود.'
+    loadError.value =
+      error?.messages?.[0] || error?.message || 'دریافت دوره‌ها ناموفق بود.'
   },
 })
 
@@ -105,7 +112,10 @@ async function launchClass(course) {
     document.body.appendChild(form)
     form.submit()
   } catch (error) {
-    launchError.value = error?.messages?.[0] || error?.message || 'ورود به کلاس هوشمند ناموفق بود.'
+    launchError.value =
+      error?.messages?.[0] ||
+      error?.message ||
+      'ورود به کلاس هوشمند ناموفق بود.'
     launchingCourse.value = ''
   }
 }
