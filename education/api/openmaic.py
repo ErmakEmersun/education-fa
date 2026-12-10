@@ -58,7 +58,7 @@ def _normalize_return_path(return_path):
 def _opaque_id(kind, value, secret):
 	if not secret:
 		raise ValueError("Missing OpenMAIC subject HMAC key")
-	message = f"{kind}:{value}".encode("utf-8")
+	message = f"{kind}:{value}".encode()
 	digest = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 	return f"{kind}:{digest}"
 
