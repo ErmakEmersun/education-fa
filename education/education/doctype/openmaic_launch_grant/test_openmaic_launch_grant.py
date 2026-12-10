@@ -48,7 +48,9 @@ class TestOpenMAICHelpers(FrappeTestCase):
 	def test_subject_is_stable_and_pseudonymous(self):
 		first = _opaque_id("edu-user", "learner@example.invalid", "test-secret-material-32-bytes-minimum")
 		second = _opaque_id("edu-user", "learner@example.invalid", "test-secret-material-32-bytes-minimum")
-		other_key = _opaque_id("edu-user", "learner@example.invalid", "rotated-secret-material-32-bytes-minimum")
+		other_key = _opaque_id(
+			"edu-user", "learner@example.invalid", "rotated-secret-material-32-bytes-minimum"
+		)
 		self.assertEqual(first, second)
 		self.assertNotEqual(first, other_key)
 		self.assertNotIn("learner@example.invalid", first)
