@@ -107,3 +107,12 @@ class TestOpenMAICHelpers(FrappeTestCase):
 			patch("frappe.session.user", "openmaic-service@example.invalid"),
 		):
 			_require_service_account()
+
+	def test_administrator_cannot_be_configured_as_openmaic_service(self):
+		config = {"openmaic_service_user": "Administrator"}
+		with (
+			patch("education.api.openmaic._config", return_value=config),
+			patch("frappe.session.user", "Administrator"),
+		):
+			with self.assertRaises(frappe.PermissionError):
+				_require_service_account()
