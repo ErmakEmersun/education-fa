@@ -48,16 +48,6 @@ install_whktml &
 
 cd ~/frappe-bench || exit
 
-# Verify the effective SSL settings used by the local test site without exposing secrets.
-./env/bin/python - <<'PY'
-import frappe
-
-frappe.init(site="test_site")
-print("CI effective db_ssl_ca:", repr(frappe.conf.get("db_ssl_ca")))
-print("CI effective db_ssl_cert configured:", bool(frappe.conf.get("db_ssl_cert")))
-print("CI effective db_ssl_key configured:", bool(frappe.conf.get("db_ssl_key")))
-frappe.destroy()
-PY
 
 sed -i 's/watch:/# watch:/g' Procfile
 sed -i 's/schedule:/# schedule:/g' Procfile
