@@ -244,8 +244,7 @@ def exchange_launch_grant(grant_code: str) -> dict:
 
 
 # Public by design: JWKS contains only the active public verification key.
-# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 def jwks() -> dict:
 	"""Publish only the active public signing key for OpenMAIC verification."""
 	_require_enabled()
