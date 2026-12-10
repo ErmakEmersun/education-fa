@@ -105,6 +105,7 @@ class TestOpenMAICHelpers(FrappeTestCase):
 		with (
 			patch("education.api.openmaic._config", return_value=config),
 			patch("frappe.session.user", "openmaic-service@example.invalid"),
+			patch("frappe.get_roles", return_value=["All", "Guest"]),
 		):
 			_require_service_account()
 
@@ -116,3 +117,25 @@ class TestOpenMAICHelpers(FrappeTestCase):
 		):
 			with self.assertRaises(frappe.PermissionError):
 				_require_service_account()
+
+	def test_short_subject_hmac_key_is_rejected(self):
+		grant = Mock(
+			user="learner@example.invalid",
+			role="learner",
+			course="COURSE-001",
+			return_path="/classroom",
+		)
+		config = {**self.config, "openmaic_subject_hmac_key": "too-short"}
+		with self.assertRaises(ValueError):
+			_build_assertion(grant, config)
+
+	def test_rsa_key_below_minimum_strength_is_rejected(self):
+		weak_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+		weak_pem = weak_key.private_bytes(
+			encoding=serialization.Encoding.PEM,
+			format=serialization.PrivateFormat.PKCS8,
+			encryption_algorithm=serialization.NoEncryption(),
+		).decode("utf-8")
+		config = {**self.config, "openmaic_jwt_private_key": weak_pem}
+		with self.assertRaises(ValueError):
+			_build_jwk(config)
