@@ -46,7 +46,7 @@ def _require_service_account():
 
 
 def _hash_grant(grant_code):
-	return hashlib.sha256(grant_code.encode("utf-8")).hexdigest()
+	return hashlib.sha256(grant_code.encode()).hexdigest()
 
 
 def _normalize_return_path(return_path):
