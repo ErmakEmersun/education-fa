@@ -104,7 +104,7 @@ class TestOpenMAICHelpers(FrappeTestCase):
 		with (
 			patch("education.api.openmaic._require_enabled"),
 			patch("education.api.openmaic._require_user", return_value="learner@example.invalid"),
-			patch("education.api.openmaic.frappe.get_all", return_value=[Mock(name="STU-001")]),
+			patch("education.api.openmaic.frappe.get_all", return_value=[frappe._dict(name="STU-001")]),
 			patch("education.api.openmaic.frappe.db.sql", return_value=rows) as query,
 		):
 			result = get_launchable_courses()
@@ -130,7 +130,7 @@ class TestOpenMAICHelpers(FrappeTestCase):
 			patch("education.api.openmaic._require_user", return_value="learner@example.invalid"),
 			patch(
 				"education.api.openmaic.frappe.get_all",
-				return_value=[Mock(name="STU-001"), Mock(name="STU-002")],
+				return_value=[frappe._dict(name="STU-001"), frappe._dict(name="STU-002")],
 			),
 		):
 			with self.assertRaises(frappe.PermissionError):
