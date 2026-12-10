@@ -13,6 +13,7 @@ import time
 
 import frappe
 import jwt
+from frappe import _
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 from frappe.utils import add_to_date, get_datetime, now_datetime
@@ -28,13 +29,13 @@ def _config():
 
 def _require_enabled():
 	if not _config().get("openmaic_enabled"):
-		frappe.throw("درگاه کلاس هوشمند هنوز فعال نشده است.", frappe.ValidationError)
+		frappe.throw(_("درگاه کلاس هوشمند هنوز فعال نشده است."), frappe.ValidationError)
 
 
 def _require_user():
 	user = frappe.session.user
 	if not user or user == "Guest":
-		frappe.throw("برای ورود به کلاس هوشمند ابتدا وارد آموزش‌یار شوید.", frappe.PermissionError)
+		frappe.throw(_("برای ورود به کلاس هوشمند ابتدا وارد آموزش‌یار شوید."), frappe.PermissionError)
 	return user
 
 
@@ -46,7 +47,7 @@ def _require_service_account():
 		or frappe.session.user != service_user
 		or "System Manager" in frappe.get_roles(service_user)
 	):
-		frappe.throw("اعتبار سرویس کلاس هوشمند معتبر نیست.", frappe.PermissionError)
+		frappe.throw(_("اعتبار سرویس کلاس هوشمند معتبر نیست."), frappe.PermissionError)
 
 
 def _hash_grant(grant_code):
@@ -55,7 +56,7 @@ def _hash_grant(grant_code):
 
 def _normalize_return_path(return_path):
 	if not isinstance(return_path, str) or return_path not in ALLOWED_RETURN_PATHS:
-		frappe.throw("مسیر بازگشت درخواست‌شده مجاز نیست.", frappe.ValidationError)
+		frappe.throw(_("مسیر بازگشت درخواست‌شده مجاز نیست."), frappe.ValidationError)
 	return return_path
 
 
@@ -126,7 +127,7 @@ def _build_jwk(config):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_launch_grant(course, return_path="/classroom"):
+def create_launch_grant(course: str, return_path: str = "/classroom") -> dict:
 	"""Create a short-lived grant for the current learner and an active course."""
 	_require_enabled()
 	user = _require_user()
@@ -139,11 +140,11 @@ def create_launch_grant(course, return_path="/classroom"):
 		limit_page_length=2,
 	)
 	if len(student_rows) != 1:
-		frappe.throw("پرونده فراگیر معتبر برای این حساب پیدا نشد.", frappe.PermissionError)
+		frappe.throw(_("پرونده فراگیر معتبر برای این حساب پیدا نشد."), frappe.PermissionError)
 
 	student = student_rows[0].name
 	if not frappe.db.exists("Course", course):
-		frappe.throw("دوره موردنظر در دسترس نیست.", frappe.PermissionError)
+		frappe.throw(_("دوره موردنظر در دسترس نیست."), frappe.PermissionError)
 
 	enrollment = frappe.db.get_value(
 		"Course Enrollment",
@@ -151,11 +152,11 @@ def create_launch_grant(course, return_path="/classroom"):
 		"name",
 	)
 	if not enrollment:
-		frappe.throw("برای ورود به این کلاس ثبت‌نام فعال ندارید.", frappe.PermissionError)
+		frappe.throw(_("برای ورود به این کلاس ثبت‌نام فعال ندارید."), frappe.PermissionError)
 
 	launch_url = _config().get("openmaic_launch_url")
 	if not launch_url or not launch_url.startswith("https://"):
-		frappe.throw("نشانی امن کلاس هوشمند پیکربندی نشده است.", frappe.ValidationError)
+		frappe.throw(_("نشانی امن کلاس هوشمند پیکربندی نشده است."), frappe.ValidationError)
 
 	grant_code = secrets.token_urlsafe(32)
 	expires_at = add_to_date(now_datetime(), seconds=GRANT_TTL_SECONDS)
@@ -180,13 +181,13 @@ def create_launch_grant(course, return_path="/classroom"):
 
 
 @frappe.whitelist(methods=["POST"])
-def exchange_launch_grant(grant_code):
+def exchange_launch_grant(grant_code: str) -> dict:
 	"""Exchange a one-time grant for a server-to-server signed assertion."""
 	_require_enabled()
 	_require_service_account()
 
 	if not isinstance(grant_code, str) or not 40 <= len(grant_code) <= 128:
-		frappe.throw("کد ورود معتبر نیست یا منقضی شده است.", frappe.PermissionError)
+		frappe.throw(_("کد ورود معتبر نیست یا منقضی شده است."), frappe.PermissionError)
 
 	grant_hash = _hash_grant(grant_code)
 	rows = frappe.db.sql(
@@ -200,18 +201,18 @@ def exchange_launch_grant(grant_code):
 		as_dict=True,
 	)
 	if not rows:
-		frappe.throw("کد ورود معتبر نیست یا منقضی شده است.", frappe.PermissionError)
+		frappe.throw(_("کد ورود معتبر نیست یا منقضی شده است."), frappe.PermissionError)
 
 	grant = rows[0]
 	if grant.consumed_at or get_datetime(grant.expires_at) <= now_datetime():
-		frappe.throw("کد ورود معتبر نیست یا منقضی شده است.", frappe.PermissionError)
+		frappe.throw(_("کد ورود معتبر نیست یا منقضی شده است."), frappe.PermissionError)
 
 	# Re-check the enrollment at exchange time, not only when the grant was issued.
 	if not frappe.db.exists(
 		"Course Enrollment",
 		{"student": grant.student, "course": grant.course, "docstatus": 1, "status": "Running"},
 	):
-		frappe.throw("دسترسی این ثبت‌نام دیگر معتبر نیست.", frappe.PermissionError)
+		frappe.throw(_("دسترسی این ثبت‌نام دیگر معتبر نیست."), frappe.PermissionError)
 
 	try:
 		assertion, payload = _build_assertion(grant, _config())
@@ -220,7 +221,7 @@ def exchange_launch_grant(grant_code):
 			title="OpenMAIC signing configuration error",
 			message="OpenMAIC assertion could not be issued; sensitive configuration was not logged.",
 		)
-		frappe.throw("درگاه کلاس هوشمند به‌درستی پیکربندی نشده است.", frappe.ValidationError)
+		frappe.throw(_("درگاه کلاس هوشمند به‌درستی پیکربندی نشده است."), frappe.ValidationError)
 
 	# The row lock serializes concurrent exchanges. The request transaction commits
 	# the consume marker together with the successful response.
@@ -242,8 +243,10 @@ def exchange_launch_grant(grant_code):
 	}
 
 
+# Public by design: JWKS contains only the active public verification key.
+# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True)
-def jwks():
+def jwks() -> dict:
 	"""Publish only the active public signing key for OpenMAIC verification."""
 	_require_enabled()
 	try:
@@ -253,7 +256,7 @@ def jwks():
 			title="OpenMAIC JWKS configuration error",
 			message="OpenMAIC public key could not be derived; sensitive configuration was not logged.",
 		)
-		frappe.throw("کلید عمومی درگاه کلاس هوشمند آماده نیست.", frappe.ValidationError)
+		frappe.throw(_("کلید عمومی درگاه کلاس هوشمند آماده نیست."), frappe.ValidationError)
 	if not jwk["kid"]:
-		frappe.throw("شناسه کلید درگاه کلاس هوشمند تنظیم نشده است.", frappe.ValidationError)
+		frappe.throw(_("شناسه کلید درگاه کلاس هوشمند تنظیم نشده است."), frappe.ValidationError)
 	return {"keys": [jwk]}
