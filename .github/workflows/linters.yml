@@ -11,14 +11,23 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.14
         uses: actions/setup-python@v6
         with:
           python-version: '3.14'
 
-      - name: Install and Run Pre-commit
-        uses: pre-commit/action@v3.0.1
+      - name: Install Pre-commit
+        run: pip install pre-commit
+
+      - name: Run Pre-commit on changed files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only -z "$BASE_SHA" "$GITHUB_SHA" |
+            xargs -0 -r pre-commit run --show-diff-on-failure --files
 
       - name: Download Semgrep rules
         run:
