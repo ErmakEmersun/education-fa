@@ -20,10 +20,10 @@
 1. کاربر وارد آموزش‌یار است و «ورود به کلاس هوشمند» را انتخاب می‌کند.
 2. Frappe نشست، نقش، ثبت‌نام فعال فراگیر یا انتساب مربی را در سمت سرور بررسی می‌کند.
 3. Frappe یک کد تصادفی حداقل ۲۵۶ بیتی با عمر حداکثر ۶۰ ثانیه می‌سازد. فقط hash کد در storage موقت نگهداری می‌شود.
-4. مرورگر کد را با POST در بدنه به callback اختصاصی OpenMAIC می‌فرستد؛ کد در query string یا fragment قرار نمی‌گیرد.
-5. backend در OpenMAIC کد را از طریق TLS و احراز هویت سرویس‌به‌سرویس با backend آموزش‌یار مبادله می‌کند.
-6. Frappe کد را اتمیک مصرف می‌کند و assertion کوتاه‌عمر امضاشده (ترجیحاً RS256/ES256) با iss، aud، sub، iat، exp، jti، نقش محدود و شناسه دوره صادر می‌کند.
-7. OpenMAIC امضا و claimها را اعتبارسنجی می‌کند و نشست HttpOnly و Secure با دامنه اختصاصی OpenMAIC می‌سازد؛ JWT به مرورگر یا localStorage تحویل داده نمی‌شود.
+4. مرورگر کد را در بدنه یک فرم HTML با روش POST و نوع `application/x-www-form-urlencoded` به callback اختصاصی OpenMAIC می‌فرستد؛ این یک ناوبری سطح‌بالا است، نه fetch بین‌دامنه‌ای. کد در query string، fragment یا log قرار نمی‌گیرد.
+5. callback در OpenMAIC فقط Origin دقیق و HTTPS آموزش‌یار را که در allowlist سمت سرور ثبت شده می‌پذیرد؛ سپس backend کد را از طریق TLS و احراز هویت سرویس‌به‌سرویس با backend آموزش‌یار مبادله می‌کند.
+6. Frappe کد را اتمیک مصرف می‌کند و assertion کوتاه‌عمر امضاشده RS256 با iss، aud، sub، iat، nbf، exp، jti، نقش محدود و شناسه دوره صادر می‌کند.
+7. OpenMAIC امضا و claimها را اعتبارسنجی می‌کند، کوکی HttpOnly و Secure با پیشوند `__Host-` و عمر حداکثر پنج دقیقه می‌سازد و مرورگر را به مسیر ثابت کلاس هدایت می‌کند؛ JWT به JavaScript یا localStorage تحویل داده نمی‌شود.
 8. روش owner-auth در OpenMAIC نشست معتبر را به ownerId پایدار نگاشت می‌کند. در استقرار چندکاربره، anonymousFallback برابر false است.
 
 ### الزامات کد یک‌بارمصرف
@@ -33,6 +33,7 @@
 - انقضای ۶۰ ثانیه یا کمتر و محدودیت تلاش.
 - کد به user، course، role و مقصد مشخص bind شود؛ ورودی مرورگر بدون بررسی سمت سرور پذیرفته نشود.
 - کد و assertion در logها، analytics، error tracker یا URL ثبت نشوند.
+- callback فقط فرم POST سطح‌بالا را از Origin دقیق allowlist‌شده بپذیرد؛ از CORS عمومی و wildcard origin استفاده نشود.
 - در timeout یا خطای تبادل، کاربر فرایند ورود را از آموزش‌یار دوباره آغاز کند.
 
 ## ۳. قرارداد endpointهای Frappe
