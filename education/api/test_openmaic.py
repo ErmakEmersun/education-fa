@@ -13,6 +13,9 @@ from education.api.openmaic import (
 	_hash_grant,
 	_normalize_return_path,
 	_opaque_id,
+	_require_enabled,
+	_require_service_account,
+	_require_user,
 )
 
 
@@ -79,3 +82,28 @@ class TestOpenMAICHelpers(FrappeTestCase):
 		self.assertNotIn("d", jwk)
 		self.assertNotIn("p", jwk)
 		self.assertNotIn("q", jwk)
+
+	def test_gateway_is_disabled_unless_explicitly_enabled(self):
+		with patch("education.api.openmaic._config", return_value={"openmaic_enabled": False}):
+			with self.assertRaises(frappe.ValidationError):
+				_require_enabled()
+
+	def test_guest_cannot_create_a_launch_grant(self):
+		with patch("frappe.session.user", "Guest"):
+			with self.assertRaises(frappe.PermissionError):
+				_require_user()
+
+	def test_only_configured_service_account_can_exchange_grants(self):
+		config = {"openmaic_service_user": "openmaic-service@example.invalid"}
+		with (
+			patch("education.api.openmaic._config", return_value=config),
+			patch("frappe.session.user", "ordinary-user@example.invalid"),
+		):
+			with self.assertRaises(frappe.PermissionError):
+				_require_service_account()
+
+		with (
+			patch("education.api.openmaic._config", return_value=config),
+			patch("frappe.session.user", "openmaic-service@example.invalid"),
+		):
+			_require_service_account()
