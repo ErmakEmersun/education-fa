@@ -41,12 +41,14 @@ def _require_user():
 
 def _require_service_account():
 	service_user = _config().get("openmaic_service_user")
-	if (
-		not service_user
-		or service_user in {"Guest", "Administrator"}
-		or frappe.session.user != service_user
-		or "System Manager" in frappe.get_roles(service_user)
-	):
+	if not service_user or service_user in {"Guest", "Administrator"} or frappe.session.user != service_user:
+		frappe.throw(_("اعتبار سرویس کلاس هوشمند معتبر نیست."), frappe.PermissionError)
+
+	# The service identity calls only this whitelisted exchange endpoint. It must
+	# have no application roles (Frappe's implicit "All" role is harmless), so a
+	# misconfigured account cannot inherit broad document or administration access.
+	roles = set(frappe.get_roles(service_user))
+	if roles - {"All"}:
 		frappe.throw(_("اعتبار سرویس کلاس هوشمند معتبر نیست."), frappe.PermissionError)
 
 
