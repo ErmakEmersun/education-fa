@@ -23,7 +23,7 @@ config_path = Path("~/frappe-bench/sites/common_site_config.json").expanduser()
 config = json.loads(config_path.read_text()) if config_path.exists() else {}
 config["db_ssl_ca"] = None
 config["db_ssl_check_hostname"] = False
-config_path.write_text(json.dumps(config, indent=2) + "\\n")
+config_path.write_text(json.dumps(config, indent=2) + "\n")
 PY
 
 mkdir ~/frappe-bench/sites/test_site
