@@ -38,6 +38,17 @@
 
 ## ۳. قرارداد endpointهای Frappe
 
+### ۳.۰ فهرست دوره‌های قابل ورود برای فراگیر
+
+GET education.api.openmaic.get_launchable_courses
+
+احراز هویت: نشست معتبر Frappe؛ Guest ممنوع.
+
+- شناسه فراگیر فقط از کاربر نشست جاری و رابطه Student.user استخراج می‌شود؛ پارامتر student از مرورگر دریافت نمی‌شود.
+- فقط Course Enrollment با docstatus=1 و status=Running برگردانده می‌شود.
+- اگر برای حساب کاربر بیش از یک پرونده Student وجود داشته باشد، درخواست با خطای دسترسی رد می‌شود.
+- خروجی فقط شناسه/عنوان دوره و اطلاعات آموزشی غیرحساس لازم برای نمایش فهرست را شامل می‌شود.
+
 ### ۳.۱ ایجاد کد ورود
 
 POST /api/method/education.api.openmaic.create_launch_grant
