@@ -8,6 +8,11 @@ sudo apt update
 sudo apt remove mysql-server mysql-client
 sudo apt install libcups2-dev redis-server mariadb-client
 
+# The ephemeral GitHub Actions MariaDB service has no TLS listener.
+# Apply the opt-out to all local CLI clients used internally by bench as well.
+sudo install -d /etc/mysql/mariadb.conf.d
+printf '[client]\nskip-ssl\n' | sudo tee /etc/mysql/mariadb.conf.d/99-ci-no-ssl.cnf >/dev/null
+
 pip install frappe-bench
 
 git clone https://github.com/frappe/frappe --branch "$BRANCH_TO_CLONE" --depth 1
