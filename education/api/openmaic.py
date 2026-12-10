@@ -13,9 +13,9 @@ import time
 
 import frappe
 import jwt
-from frappe import _
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
+from frappe import _
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
 GRANT_TTL_SECONDS = 60
