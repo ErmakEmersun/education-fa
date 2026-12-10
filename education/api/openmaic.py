@@ -41,7 +41,12 @@ def _require_user():
 
 def _require_service_account():
 	service_user = _config().get("openmaic_service_user")
-	if not service_user or frappe.session.user != service_user or service_user == "Guest":
+	if (
+		not service_user
+		or service_user in {"Guest", "Administrator"}
+		or frappe.session.user != service_user
+		or "System Manager" in frappe.get_roles(service_user)
+	):
 		frappe.throw("اعتبار سرویس کلاس هوشمند معتبر نیست.", frappe.PermissionError)
 
 
