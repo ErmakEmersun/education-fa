@@ -14,6 +14,7 @@ import time
 import frappe
 import jwt
 from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
 
@@ -85,7 +86,7 @@ def _build_assertion(grant, config, now=None):
 		raise ValueError("OpenMAIC issuer, audience, kid and subject key are required")
 
 	private_key = _load_private_key(config)
-	if private_key.__class__.__name__ != "RSAPrivateKey":
+	if not isinstance(private_key, RSAPrivateKey):
 		raise ValueError("OpenMAIC signing key must be an RSA private key")
 
 	now = int(now if now is not None else time.time())
