@@ -39,6 +39,43 @@ def _require_user():
 	return user
 
 
+@frappe.whitelist()
+def get_launchable_courses() -> list[dict]:
+	"""List only running, submitted course enrollments belonging to the current learner."""
+	_require_enabled()
+	user = _require_user()
+	student_rows = frappe.get_all(
+		"Student",
+		filters={"user": user},
+		fields=["name"],
+		limit_page_length=2,
+	)
+	if not student_rows:
+		return []
+	if len(student_rows) != 1:
+		frappe.throw(_("پرونده فراگیر برای این حساب یکتا نیست."), frappe.PermissionError)
+
+	return frappe.db.sql(
+		"""
+		SELECT
+			enrollment.name AS enrollment,
+			enrollment.course,
+			course.course_name,
+			enrollment.program,
+			enrollment.academic_term,
+			enrollment.enrollment_date
+		FROM `tabCourse Enrollment` AS enrollment
+		INNER JOIN `tabCourse` AS course ON course.name = enrollment.course
+		WHERE enrollment.student = %s
+			AND enrollment.docstatus = 1
+			AND enrollment.status = 'Running'
+		ORDER BY enrollment.enrollment_date DESC
+		""",
+		(student_rows[0].name,),
+		as_dict=True,
+	)
+
+
 def _require_service_account():
 	service_user = _config().get("openmaic_service_user")
 	if not service_user or service_user in {"Guest", "Administrator"} or frappe.session.user != service_user:
