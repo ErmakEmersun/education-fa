@@ -8,6 +8,11 @@ sudo apt update
 sudo apt remove mysql-server mysql-client
 sudo apt install libcups2-dev redis-server mariadb-client
 
+# Configure MariaDB client defaults for Bench commands in the CI service.
+[ -f "$HOME/.my.cnf" ] || touch "$HOME/.my.cnf"
+printf '\n[client]\nskip-ssl\n' >> "$HOME/.my.cnf"
+chmod 600 "$HOME/.my.cnf"
+
 pip install frappe-bench
 
 git clone https://github.com/frappe/frappe --branch "$BRANCH_TO_CLONE" --depth 1
