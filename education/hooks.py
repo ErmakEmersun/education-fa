@@ -27,9 +27,9 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = ["/assets/education/css/iran_rtl.css"]
+app_include_css = ["/assets/education/css/iran_rtl.css", "/assets/education/css/education_glass.css"]
 # app_include_js = "/assets/education/js/education.js"
-app_include_js = ["education.bundle.js", "/assets/education/js/campus.js", "/assets/education/js/persian_rtl.js"]
+app_include_js = ["education.bundle.js", "/assets/education/js/campus.js", "/assets/education/js/persian_rtl.js", "/assets/education/js/education_glass.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/education/css/education.css"
