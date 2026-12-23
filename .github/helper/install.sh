@@ -21,7 +21,7 @@ mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL co
 
 mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "CREATE USER 'test_frappe'@'localhost' IDENTIFIED BY 'test_frappe'"
 mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "CREATE DATABASE test_frappe"
-mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "GRANT ALL PRIVILEGES ON \`test_frappe\`.* TO 'test_frappe'@'localhost'"
+mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "GRANT ALL PRIVILEGES ON test_frappe.* TO 'test_frappe'@'localhost'"
 
 mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "FLUSH PRIVILEGES"
 
@@ -40,14 +40,9 @@ sed -i 's/schedule:/# schedule:/g' Procfile
 sed -i 's/socketio:/# socketio:/g' Procfile
 sed -i 's/redis_socketio:/# redis_socketio:/g' Procfile
 
-bench get-app payments --branch ${BRANCH_TO_CLONE%"-hotfix"}
-bench get-app https://github.com/frappe/erpnext --branch "$BRANCH_TO_CLONE" --resolve-deps
-
-bench get-app education "${GITHUB_WORKSPACE}"
-bench setup requirements --dev
-
-# Install and verify the Frappe Studio frontend toolchain after Bench dependency
-# setup, which may run additional package installation steps.
+# ERPNext dependency installation may build Frappe Studio apps before the
+# normal Bench requirements step. Install Studio Vite immediately after
+# bench init so it is available during the first dependency-triggered build.
 if [ -f apps/frappe/studio/frontend/package.json ]; then
     (
         cd apps/frappe/studio/frontend
@@ -59,6 +54,11 @@ else
     exit 1
 fi
 
+bench get-app payments --branch ${BRANCH_TO_CLONE%"-hotfix"}
+bench get-app https://github.com/frappe/erpnext --branch "$BRANCH_TO_CLONE" --resolve-deps
+
+bench get-app education "${GITHUB_WORKSPACE}"
+bench setup requirements --dev
 bench build
 
 bench start &>> ~/frappe-bench/bench_start.log &
