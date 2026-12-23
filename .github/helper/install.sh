@@ -43,13 +43,22 @@ sed -i 's/redis_socketio:/# redis_socketio:/g' Procfile
 bench get-app payments --branch ${BRANCH_TO_CLONE%"-hotfix"}
 bench get-app https://github.com/frappe/erpnext --branch "$BRANCH_TO_CLONE" --resolve-deps
 
-# Frappe develop builds Studio apps from this nested frontend package.
-# Install its own dependencies so the Studio builder can resolve Vite.
-if [ -f apps/frappe/studio/frontend/package.json ]; then
-    (cd apps/frappe/studio/frontend && yarn install --frozen-lockfile)
-fi
 bench get-app education "${GITHUB_WORKSPACE}"
 bench setup requirements --dev
+
+# Install and verify the Frappe Studio frontend toolchain after Bench dependency
+# setup, which may run additional package installation steps.
+if [ -f apps/frappe/studio/frontend/package.json ]; then
+    (
+        cd apps/frappe/studio/frontend
+        yarn install --frozen-lockfile --production=false --non-interactive
+        node --input-type=module -e "import('vite').then(() => console.log('Studio Vite dependency resolved'))"
+    )
+else
+    echo "Frappe Studio frontend package.json was not found" >&2
+    exit 1
+fi
+
 bench build
 
 bench start &>> ~/frappe-bench/bench_start.log &
