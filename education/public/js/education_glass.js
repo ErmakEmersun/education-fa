@@ -1,18 +1,30 @@
 // Education Desk visual identity: route-aware unit accents only.
 // This script never reads or changes user permissions, records, or API data.
-(function () {
+;(function () {
   const root = document.documentElement
   const unitPatterns = [
-    { key: 'executive', patterns: [/education[-_/ ]executive/i, /مدیریت اجرایی/] },
+    {
+      key: 'executive',
+      patterns: [/education[-_/ ]executive/i, /مدیریت اجرایی/],
+    },
     { key: 'training', patterns: [/education[-_/ ]training/i, /مدیریت آموزش/] },
-    { key: 'learners', patterns: [/education[-_/ ]learners/i, /مدیریت فراگیران/] },
-    { key: 'faculty', patterns: [/education[-_/ ]faculty/i, /مدیریت مربیان/, /مدیریت اساتید/] },
+    {
+      key: 'learners',
+      patterns: [/education[-_/ ]learners/i, /مدیریت فراگیران/],
+    },
+    {
+      key: 'faculty',
+      patterns: [/education[-_/ ]faculty/i, /مدیریت مربیان/, /مدیریت اساتید/],
+    },
   ]
 
   function currentRouteText() {
     let route = []
     try {
-      if (typeof frappe !== 'undefined' && typeof frappe.get_route === 'function') {
+      if (
+        typeof frappe !== 'undefined' &&
+        typeof frappe.get_route === 'function'
+      ) {
         route = frappe.get_route() || []
       }
     } catch (error) {
