@@ -12,7 +12,7 @@ on:
     # Run everday at midnight UTC / 5:30 IST
     - cron: '0 0 * * *'
 env:
-  EDUCATION_BRANCH: ${{ github.base_ref || github.ref_name }}
+  EDUCATION_BRANCH: ${{ github.base_ref == 'fa/iranian-localization' && 'develop' || github.base_ref || github.ref_name }}
 
 concurrency:
   group: develop-${{ github.event.number }}

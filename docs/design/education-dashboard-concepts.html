@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>آموزش‌یار | مفاهیم داشبورد شیشه‌ای</title>
+<style>
+:root{font-family:Vazirmatn,"IRANSans",Tahoma,sans-serif;color:#f5f7ff;background:#0b1020;font-synthesis:none;--bg:#0b1020;--surface:rgba(255,255,255,.085);--surface-2:rgba(255,255,255,.12);--line:rgba(255,255,255,.17);--text:#f5f7ff;--muted:#a9b3ca;--accent:#d8b66d;--accent2:#8c9dff;--glow:rgba(216,182,109,.22);--shadow:0 24px 70px rgba(0,0,0,.32);--radius:24px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,rgba(89,101,207,.25),transparent 36%),radial-gradient(ellipse at 0% 60%,var(--glow),transparent 32%),var(--bg);color:var(--text);transition:background .5s ease,color .35s ease}
+body[data-theme="aurora"]{--bg:#081a22;--accent:#70e0cf;--accent2:#9a8bff;--glow:rgba(72,218,194,.22);background:radial-gradient(ellipse at 80% 0%,rgba(61,220,192,.2),transparent 38%),radial-gradient(ellipse at 0% 80%,rgba(143,112,255,.2),transparent 36%),var(--bg)}
+body[data-theme="obsidian"]{--bg:#100d18;--accent:#f0a36d;--accent2:#db75c9;--glow:rgba(225,109,184,.2);background:radial-gradient(ellipse at 90% 0%,rgba(204,95,172,.23),transparent 38%),radial-gradient(ellipse at 0% 75%,rgba(239,154,96,.18),transparent 35%),var(--bg)}
+body[data-unit="executive"]{--unit:#e5c477;--unit-soft:rgba(229,196,119,.15)}
+body[data-unit="training"]{--unit:#57d7c3;--unit-soft:rgba(87,215,195,.15)}
+body[data-unit="learners"]{--unit:#a99aff;--unit-soft:rgba(169,154,255,.16)}
+body[data-unit="faculty"]{--unit:#f0a36d;--unit-soft:rgba(240,163,109,.16)}
+button{font:inherit;color:inherit;cursor:pointer}
+.shell{max-width:1440px;margin:auto;padding:28px clamp(16px,3vw,42px) 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px}.brandmark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.04));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 30px rgba(0,0,0,.2);color:var(--accent);font-size:24px}
+.brand h1{font-size:19px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;align-items:center;gap:10px}.chip,.ghost{border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(16px);border-radius:999px;padding:10px 14px;font-size:12px}.chip strong{color:var(--accent)}
+.hero{display:flex;align-items:end;justify-content:space-between;gap:22px;margin:24px 0}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em}.hero h2{font-size:clamp(25px,4vw,42px);line-height:1.35;margin:8px 0}.hero p{color:var(--muted);margin:0;max-width:650px;line-height:1.9;font-size:14px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.045));border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%)}
+.control-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;padding:16px;border-radius:22px;margin-bottom:20px}
+.control-label{font-size:11px;color:var(--muted);margin:0 0 10px}.choice-row{display:flex;gap:8px;flex-wrap:wrap}
+.choice{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:13px;padding:10px 13px;font-size:12px;transition:.25s}
+.choice[aria-pressed="true"]{background:var(--unit-soft);border-color:var(--unit);box-shadow:0 0 24px var(--glow);color:var(--text)}
+.dashboard{border-radius:28px;padding:20px;position:relative;overflow:hidden;transform-style:preserve-3d}
+.dashboard:before{content:"";position:absolute;inset:-1px auto auto 15%;width:45%;height:180px;background:radial-gradient(ellipse,var(--unit-soft),transparent 70%);pointer-events:none}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:14px;position:relative;margin-bottom:18px}
+.dash-title{display:flex;align-items:center;gap:12px}.unit-icon{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--unit-soft);border:1px solid color-mix(in srgb,var(--unit) 50%,transparent);font-size:22px}
+.dash-title h3{margin:0;font-size:19px}.dash-title p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.live{font-size:11px;color:var(--unit);display:flex;align-items:center;gap:7px}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--unit);box-shadow:0 0 12px var(--unit)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;position:relative}
+.metric{border-radius:20px;padding:17px;min-height:126px;position:relative;overflow:hidden;transition:transform .35s,border-color .35s}
+.metric:hover{transform:translateY(-5px) rotateX(2deg);border-color:color-mix(in srgb,var(--unit) 55%,white)}
+.metric small{color:var(--muted);font-size:11px}.metric strong{display:block;font-size:30px;margin:13px 0 5px;letter-spacing:-.04em}.metric em{font-size:10px;color:var(--unit);font-style:normal}.metric .orb{position:absolute;width:90px;height:90px;border-radius:50%;left:-24px;bottom:-38px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),var(--unit-soft) 45%,transparent 72%);filter:blur(1px)}
+.lower{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px;position:relative}
+.panel{border-radius:22px;padding:18px;min-height:245px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.panel h4{margin:0;font-size:13px}.panel-head span{font-size:10px;color:var(--muted)}
+.chart{height:150px;display:flex;align-items:end;gap:12px;padding:12px 5px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 36px,rgba(255,255,255,.055) 37px 38px)}
+.bar{flex:1;min-width:12px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,var(--unit),color-mix(in srgb,var(--unit) 30%,transparent));box-shadow:0 0 22px var(--glow);height:var(--h);animation:rise .9s both;transform-origin:bottom}
+@keyframes rise{from{transform:scaleY(.08);opacity:.2}to{transform:scaleY(1);opacity:1}}
+.legend{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:9px}
+.activity{display:grid;gap:12px}.activity-row{display:flex;align-items:center;gap:10px;font-size:11px}.activity-dot{width:9px;height:9px;border-radius:50%;background:var(--unit);box-shadow:0 0 12px var(--glow);flex:none}.activity-row span{color:var(--muted);margin-right:auto;font-size:10px}
+.note{margin-top:16px;padding:12px 15px;border-radius:15px;background:var(--unit-soft);border:1px solid color-mix(in srgb,var(--unit) 30%,transparent);color:var(--muted);font-size:11px;line-height:1.8}
+.footer{margin-top:18px;text-align:center;color:var(--muted);font-size:10px}
+body[data-theme="light"]{--bg:#e9eef8;--text:#1b2440;--muted:#65708b;--surface:rgba(255,255,255,.58);--surface-2:rgba(255,255,255,.78);--line:rgba(65,80,120,.16);--shadow:0 24px 60px rgba(60,77,120,.15);background:radial-gradient(ellipse at 85% 0%,rgba(126,145,220,.25),transparent 36%),#e9eef8;color:var(--text)}
+body[data-theme="light"] .glass{background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.42))}
+body[data-theme="light"] .choice{background:rgba(255,255,255,.42);color:var(--text)}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.control-panel{grid-template-columns:1fr}.lower{grid-template-columns:1fr}}
+@media(max-width:540px){.shell{padding:18px 12px 30px}.topbar{align-items:flex-start}.top-actions .chip{display:none}.hero{display:block}.hero h2{font-size:26px}.dash-head{align-items:flex-start;flex-direction:column}.dashboard{padding:14px}.grid{gap:9px}.metric{padding:13px;min-height:112px}.metric strong{font-size:25px}.panel{padding:14px}.brand h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-theme="crystal" data-unit="executive">
+<div class="shell">
+<header class="topbar">
+  <div class="brand"><div class="brandmark">آ</div><div><h1>آموزش‌یار</h1><p>سامانه جامع مدیریت آموزشگاه · آزمایشگاه طراحی</p></div></div>
+  <div class="top-actions"><span class="chip">نسخه مفهومی <strong>۰.۱</strong></span><span class="chip">فارسی · RTL</span></div>
+</header>
+<section class="hero">
+  <div><div class="eyebrow">DESIGN EXPLORATION / 2026</div><h2>چهار مدیریت، یک تجربه هوشمند</h2><p>سه تفسیر بصری از زبان طراحی شیشه‌ای و سه‌بعدی آموزش‌یار. تم، واحد سازمانی و ترکیب داشبورد را تغییر دهید تا جهت بصری مناسب را بررسی کنید.</p></div>
+</section>
+<section class="control-panel glass" aria-label="کنترل نمونه طراحی">
+  <div><p class="control-label">۱. انتخاب جهت بصری</p><div class="choice-row" id="themes">
+    <button class="choice" data-theme-choice="crystal" aria-pressed="true">کریستال سلطنتی</button>
+    <button class="choice" data-theme-choice="aurora" aria-pressed="false">شفق فیروزه‌ای</button>
+    <button class="choice" data-theme-choice="obsidian" aria-pressed="false">آبسیدین نئونی</button>
+    <button class="choice" data-theme-choice="light" aria-pressed="false">شیشه‌ای روشن</button>
+  </div></div>
+  <div><p class="control-label">۲. انتخاب محیط کاری</p><div class="choice-row" id="units">
+    <button class="choice" data-unit-choice="executive" aria-pressed="true">مدیریت اجرایی</button>
+    <button class="choice" data-unit-choice="training" aria-pressed="false">مدیریت آموزش</button>
+    <button class="choice" data-unit-choice="learners" aria-pressed="false">مدیریت فراگیران</button>
+    <button class="choice" data-unit-choice="faculty" aria-pressed="false">مدیریت مربیان</button>
+  </div></div>
+</section>
+<main class="dashboard glass" id="dashboard">
+  <div class="dash-head"><div class="dash-title"><div class="unit-icon" id="unitIcon">♛</div><div><h3 id="unitTitle">مدیریت اجرایی</h3><p id="unitSubtitle">نمای کلان عملکرد مجموعه آموزشی</p></div></div><div class="live">نمایش نمونه تعاملی</div></div>
+  <section class="grid" id="metrics" aria-label="شاخص‌های کلیدی"></section>
+  <section class="lower">
+    <div class="panel glass"><div class="panel-head"><h4 id="chartTitle">روند فعالیت مجموعه</h4><span>داده نمایشی · غیرعملیاتی</span></div><div class="chart" id="chart"></div><div class="legend"><span>فروردین</span><span>اردیبهشت</span><span>خرداد</span><span>تیر</span><span>مرداد</span><span>شهریور</span></div></div>
+    <div class="panel glass"><div class="panel-head"><h4>فعالیت‌های اخیر</h4><span>نمونه رابط</span></div><div class="activity" id="activity"></div></div>
+  </section>
+  <div class="note" id="unitNote">نمای مدیریتی کلان؛ دسترسی‌ها در نسخه عملیاتی باید از مجوزهای سمت سرور Frappe تبعیت کنند.</div>
+</main>
+<p class="footer">این فایل صرفاً نمونه طراحی است؛ اعداد و رویدادها ساختگی‌اند و به پایگاه داده آموزش‌یار متصل نیستند.</p>
+</div>
+<script>
+const data={
+ executive:{title:"مدیریت اجرایی",subtitle:"نمای کلان عملکرد مجموعه آموزشی",icon:"♛",note:"نمای مدیریتی کلان؛ دسترسی‌ها در نسخه عملیاتی باید از مجوزهای سمت سرور Frappe تبعیت کنند.",chart:"روند فعالیت مجموعه",metrics:[["فراگیران فعال","۱٬۲۸۴","+۸٪ نسبت به دوره قبل"],["دوره‌های جاری","۳۶","۴ دوره در حال ثبت‌نام"],["مربیان فعال","۵۸","۹۲٪ ظرفیت برنامه‌ریزی"],["ثبت‌نام‌های ماه","۲۴۶","+۱۲٪ نسبت به ماه قبل"]],events:[["گزارش عملکرد ماهانه آماده شد","۱۰:۴۲"],["درخواست‌های پذیرش نیازمند بررسی","۰۹:۱۸"],["برنامه آموزشی نیم‌سال به‌روزرسانی شد","دیروز"]],bars:[38,56,48,74,63,88]},
+ training:{title:"مدیریت آموزش",subtitle:"برنامه‌ریزی دوره‌ها، کلاس‌ها و ارزیابی آموزشی",icon:"▤",note:"تمرکز بر ظرفیت کلاس، زمان‌بندی، حضور و غیاب و پیشرفت آموزشی؛ داده‌های عملیاتی باید از DocTypeهای مجاز خوانده شوند.",chart:"ظرفیت و فعالیت دوره‌ها",metrics:[["دوره‌های فعال","۳۶","۶ مورد جدید"],["گروه‌های آموزشی","۴۲","۳ گروه در انتظار"],["جلسات این هفته","۸۶","۷ جلسه امروز"],["ارزیابی‌های باز","۱۲","۴ مورد سررسیدشده"]],events:[["جلسه ارزیابی دوره طراحی برگزار می‌شود","۱۱:۰۰"],["تداخل برنامه دو کلاس شناسایی شد","۱۰:۲۵"],["نتایج آزمون برای تأیید آماده است","دیروز"]],bars:[55,42,69,60,84,72]},
+ learners:{title:"مدیریت فراگیران",subtitle:"پذیرش، پرونده‌ها، ثبت‌نام و پیشرفت فراگیران",icon:"◈",note:"اطلاعات هویتی و پرونده‌ها باید فقط برای کاربران مجاز نمایش داده شوند؛ نمونه حاضر هیچ اطلاعات واقعی ندارد.",chart:"روند پذیرش و ثبت‌نام",metrics:[["فراگیران فعال","۱٬۲۸۴","۹۶ پرونده جدید"],["درخواست پذیرش","۳۸","۱۱ مورد نیازمند بررسی"],["ثبت‌نام جاری","۲۴۶","۱۸ مورد امروز"],["پرونده ناقص","۱۷","نیازمند پیگیری"]],events:[["مدارک یک پرونده تکمیل شد","۱۰:۵۰"],["درخواست جدید در صف بررسی قرار گرفت","۱۰:۱۲"],["کارت فراگیر برای صدور آماده است","دیروز"]],bars:[30,52,61,48,76,91]},
+ faculty:{title:"مدیریت مربیان و اساتید",subtitle:"پرونده تخصصی، برنامه تدریس و ارزیابی عملکرد",icon:"✧",note:"اطلاعات قرارداد، ارزیابی و حق‌التدریس باید با مجوزهای اختصاصی و ثبت ممیزی کنترل شود.",chart:"جلسات تدریس و ارزیابی",metrics:[["مربیان فعال","۵۸","۳ پرونده جدید"],["جلسات تدریس","۱۲۴","۲۱ جلسه این هفته"],["ارزیابی‌های باز","۹","۳ مورد سررسیدشده"],["برنامه‌های نیازمند اصلاح","۴","۲ تداخل زمانی"]],events:[["برنامه تدریس هفته آینده منتشر شد","۱۱:۰۵"],["مدرک تخصصی یک مدرس در انتظار بررسی","۰۹:۴۵"],["ارزیابی دوره به پرونده مدرس افزوده شد","دیروز"]],bars:[48,65,58,79,71,93]}
+};
+function renderUnit(key){
+ const d=data[key];document.body.dataset.unit=key;
+ document.getElementById("unitTitle").textContent=d.title;document.getElementById("unitSubtitle").textContent=d.subtitle;document.getElementById("unitIcon").textContent=d.icon;document.getElementById("unitNote").textContent=d.note;document.getElementById("chartTitle").textContent=d.chart;
+ document.getElementById("metrics").innerHTML=d.metrics.map((m,i)=>'<article class="metric glass"><small>'+m[0]+'</small><strong>'+m[1]+'</strong><em>'+m[2]+'</em><i class="orb"></i></article>').join("");
+ document.getElementById("chart").innerHTML=d.bars.map((h)=>'<div class="bar" style="--h:'+h+'%"></div>').join("");
+ document.getElementById("activity").innerHTML=d.events.map(e=>'<div class="activity-row"><i class="activity-dot"></i>'+e[0]+'<span>'+e[1]+'</span></div>').join("");
+ document.querySelectorAll("[data-unit-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.unitChoice===key)));
+}
+document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.theme=b.dataset.themeChoice;document.querySelectorAll("[data-theme-choice]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+document.querySelectorAll("[data-unit-choice]").forEach(b=>b.addEventListener("click",()=>renderUnit(b.dataset.unitChoice)));
+renderUnit("executive");
+</script>
+</body>
+</html>

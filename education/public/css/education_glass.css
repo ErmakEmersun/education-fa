@@ -1,0 +1,194 @@
+/*
+ * آموزش‌یار — Premium Glass / Royal Crystal Desk Layer
+ * Scoped to Frappe Desk. Visual-only: no data, routing, or permission changes.
+ */
+:root {
+  --edu-glass-bg: rgba(255,255,255,.075);
+  --edu-glass-bg-strong: rgba(255,255,255,.12);
+  --edu-glass-border: rgba(255,255,255,.16);
+  --edu-glass-shadow: 0 16px 42px rgba(20, 28, 48, .10);
+  --edu-unit: #c9a85d;
+  --edu-unit-soft: rgba(201,168,93,.13);
+  --edu-unit-glow: rgba(201,168,93,.18);
+  --edu-text-muted: var(--text-muted, #68738a);
+}
+html[data-education-theme="crystal"] {
+  --edu-glass-blur: 16px;
+}
+html[data-education-unit="executive"] {
+  --edu-unit: #c9a85d;
+  --edu-unit-soft: rgba(201,168,93,.13);
+  --edu-unit-glow: rgba(201,168,93,.20);
+}
+html[data-education-unit="training"] {
+  --edu-unit: #36b9a8;
+  --edu-unit-soft: rgba(54,185,168,.13);
+  --edu-unit-glow: rgba(54,185,168,.20);
+}
+html[data-education-unit="learners"] {
+  --edu-unit: #8976dc;
+  --edu-unit-soft: rgba(137,118,220,.14);
+  --edu-unit-glow: rgba(137,118,220,.21);
+}
+html[data-education-unit="faculty"] {
+  --edu-unit: #d98752;
+  --edu-unit-soft: rgba(217,135,82,.14);
+  --edu-unit-glow: rgba(217,135,82,.20);
+}
+
+/* Premium depth and glass surfaces — limited to Desk's main UI components. */
+html[data-education-theme="crystal"] body .layout-main-section,
+html[data-education-theme="crystal"] body .layout-main-section-wrapper,
+html[data-education-theme="crystal"] body .form-section,
+html[data-education-theme="crystal"] body .form-dashboard-section,
+html[data-education-theme="crystal"] body .widget,
+html[data-education-theme="crystal"] body .number-widget-box,
+html[data-education-theme="crystal"] body .shortcut-widget-box,
+html[data-education-theme="crystal"] body .onboarding-widget-box,
+html[data-education-theme="crystal"] body .modal-content,
+html[data-education-theme="crystal"] body .dropdown-menu,
+html[data-education-theme="crystal"] body .page-head {
+  border: 1px solid var(--border-color, rgba(125,139,166,.18));
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--card-bg, var(--bg-color, #fff)) 86%, transparent),
+    color-mix(in srgb, var(--card-bg, var(--bg-color, #fff)) 72%, transparent)
+  );
+  box-shadow: var(--edu-glass-shadow), inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter: blur(var(--edu-glass-blur, 16px)) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--edu-glass-blur, 16px)) saturate(125%);
+}
+html[data-education-theme="crystal"] body .layout-main-section,
+html[data-education-theme="crystal"] body .form-section,
+html[data-education-theme="crystal"] body .form-dashboard-section,
+html[data-education-theme="crystal"] body .widget,
+html[data-education-theme="crystal"] body .number-widget-box,
+html[data-education-theme="crystal"] body .shortcut-widget-box {
+  transition: box-shadow .24s ease, border-color .24s ease, transform .24s ease;
+}
+html[data-education-theme="crystal"] body .number-widget-box,
+html[data-education-theme="crystal"] body .shortcut-widget-box {
+  position: relative;
+  overflow: hidden;
+}
+html[data-education-theme="crystal"] body .number-widget-box::before,
+html[data-education-theme="crystal"] body .shortcut-widget-box::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--edu-unit), transparent);
+  opacity: .8;
+  pointer-events: none;
+}
+html[data-education-theme="crystal"] body .number-widget-box::after,
+html[data-education-theme="crystal"] body .shortcut-widget-box::after {
+  content: "";
+  position: absolute;
+  inset: -35% auto auto -12%;
+  width: 58%;
+  height: 90%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,.13), transparent 68%);
+  pointer-events: none;
+  opacity: .8;
+}
+html[data-education-theme="crystal"] body .number-widget-box:hover,
+html[data-education-theme="crystal"] body .shortcut-widget-box:hover,
+html[data-education-theme="crystal"] body .widget:hover {
+  border-color: color-mix(in srgb, var(--edu-unit) 42%, var(--border-color, #d8deea));
+  box-shadow: 0 18px 38px var(--edu-unit-glow), inset 0 1px 0 rgba(255,255,255,.28);
+}
+html[data-education-theme="crystal"] body .number-widget-box:hover,
+html[data-education-theme="crystal"] body .shortcut-widget-box:hover {
+  transform: translateY(-3px) perspective(900px) rotateX(1deg) rotateY(-.35deg);
+}
+html[data-education-theme="crystal"] body .page-head {
+  background: linear-gradient(115deg, var(--edu-unit-soft), transparent 68%);
+}
+html[data-education-theme="crystal"] body .page-head .title-text,
+html[data-education-theme="crystal"] body .page-head h3,
+html[data-education-theme="crystal"] body .workspace-title {
+  text-shadow: 0 1px 18px var(--edu-unit-glow);
+}
+html[data-education-theme="crystal"] body .btn-primary {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--edu-unit) 88%, white), var(--edu-unit));
+  border-color: color-mix(in srgb, var(--edu-unit) 80%, #6b5730);
+  box-shadow: 0 6px 18px var(--edu-unit-glow);
+}
+html[data-education-theme="crystal"] body .btn-primary:hover,
+html[data-education-theme="crystal"] body .btn-primary:focus {
+  filter: brightness(1.04);
+  box-shadow: 0 8px 24px var(--edu-unit-glow);
+}
+html[data-education-theme="crystal"] body .form-control:focus,
+html[data-education-theme="crystal"] body .awesomplete input:focus {
+  border-color: var(--edu-unit);
+  box-shadow: 0 0 0 3px var(--edu-unit-soft);
+}
+html[data-education-theme="crystal"] body .indicator-pill,
+html[data-education-theme="crystal"] body .badge {
+  border-radius: 999px;
+}
+html[data-education-theme="crystal"] body .list-row-container {
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+html[data-education-theme="crystal"] body .list-row-container:hover {
+  background: var(--edu-unit-soft);
+}
+html[data-education-theme="crystal"] body .navbar {
+  box-shadow: 0 4px 24px rgba(20,28,48,.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+html[data-education-theme="crystal"] body .section-head,
+html[data-education-theme="crystal"] body .widget-group-head {
+  border-color: color-mix(in srgb, var(--edu-unit) 22%, var(--border-color, #d8deea));
+}
+html[data-education-theme="crystal"] body .widget-group-head .widget-title,
+html[data-education-theme="crystal"] body .section-head .section-title {
+  text-decoration-color: var(--edu-unit);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* RTL-safe alignment and compact mobile layouts. */
+html[dir="rtl"][data-education-theme="crystal"] body .page-head,
+html[dir="rtl"][data-education-theme="crystal"] body .widget,
+html[dir="rtl"][data-education-theme="crystal"] body .form-section {
+  text-align: right;
+}
+@media (max-width: 767px) {
+  html[data-education-theme="crystal"] body .layout-main-section,
+  html[data-education-theme="crystal"] body .form-section,
+  html[data-education-theme="crystal"] body .form-dashboard-section {
+    border-radius: 11px;
+  }
+  html[data-education-theme="crystal"] body .number-widget-box,
+  html[data-education-theme="crystal"] body .shortcut-widget-box {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-education-theme="crystal"] body *,
+  html[data-education-theme="crystal"] body *::before,
+  html[data-education-theme="crystal"] body *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-education-theme="crystal"] body .layout-main-section,
+  html[data-education-theme="crystal"] body .form-section,
+  html[data-education-theme="crystal"] body .form-dashboard-section,
+  html[data-education-theme="crystal"] body .widget,
+  html[data-education-theme="crystal"] body .number-widget-box,
+  html[data-education-theme="crystal"] body .shortcut-widget-box,
+  html[data-education-theme="crystal"] body .modal-content,
+  html[data-education-theme="crystal"] body .dropdown-menu {
+    background-color: var(--card-bg, var(--bg-color, #fff));
+  }
+}
