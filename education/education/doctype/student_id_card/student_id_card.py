@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
+from frappe.rate_limiter import rate_limit
 from frappe.model.document import Document
 from frappe.utils import getdate, today
 from frappe.utils.file_manager import save_file
@@ -159,7 +160,8 @@ def issue_student_id_card(student, expiry_date=None):
     }
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+@rate_limit(limit=30, seconds=60)
 def verify_card(token=None):
     """Public verification endpoint; returns only minimum non-sensitive identity data."""
     if not token or len(token) > 256:
